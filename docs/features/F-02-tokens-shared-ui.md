@@ -1,10 +1,10 @@
 # F-02 Tokens, fonts, base reset and shared UI
 
-**Status:** Approved by Erwin (14 Oct 2026) · **Stage:** 1 · **Size:** M · **Stories:** US-04, US-06 · **Branch:** `feat/F-02-tokens-shared-ui`
+**Status:** Approved by Erwin (14 Oct 2026); Button renamed to LinkButton (Erwin, 14 Oct) · **Stage:** 1 · **Size:** M · **Stories:** US-04, US-06 · **Branch:** `feat/F-02-tokens-shared-ui`
 
 **0. Concepts box**
 
-- **CSS Modules:** a `Button.module.css` file is scoped to its component; class names are hashed at build time, so `.primary` in two modules never collide. You import the file as an object: `styles.primary`. Bundled docs: `node_modules/next/dist/docs/01-app/01-getting-started/11-css.md`
+- **CSS Modules:** a `LinkButton.module.css` file is scoped to its component; class names are hashed at build time, so `.primary` in two modules never collide. You import the file as an object: `styles.primary`. Bundled docs: `node_modules/next/dist/docs/01-app/01-getting-started/11-css.md`
 - **`next/font` with `variable`:** the font is self-hosted at build time and exposed as a CSS variable (`--font--sans`) on `<html>`, so CSS uses `var(--font--sans)` and never names the font file. Already wired in `layout.tsx`; F-02 proves it applies. `node_modules/next/dist/docs/01-app/03-api-reference/02-components/font.md`
 - **`next/link`:** renders an `<a>` and prefetches internal routes before the click. Use it for internal pages only; external URLs, `mailto:` and files such as `/resume.pdf` stay a plain `<a>`. `node_modules/next/dist/docs/01-app/03-api-reference/02-components/link.md`
 - **React Testing Library (D-30):** renders a component into a fake DOM (jsdom) and queries it the way a user would: by role, label and text, not by class name. https://testing-library.com/docs/react-testing-library/intro
@@ -14,14 +14,14 @@
 
 Why it matters: these six components appear in every section of the home page and the case template. Getting their API right now means F-04 to F-07 are composition, not restyling.
 
-**1. Goal.** The design tokens, fonts and base reset apply site-wide, and six shared components (Button, Chip, Eyebrow, SectionHead, StatusPill, Card) match the Webflow classes they replace. Each is a Server Component with its own CSS Module, uses tokens only, forwards native props, and is unit-tested in CI (D-30). No section is built yet.
+**1. Goal.** The design tokens, fonts and base reset apply site-wide, and six shared components (LinkButton, Chip, Eyebrow, SectionHead, StatusPill, Card) match the Webflow classes they replace. Each is a Server Component with its own CSS Module, uses tokens only, forwards native props, and is unit-tested in CI (D-30). No section is built yet.
 
 **2. Acceptance criteria**
 
 1. Given the home page, when it loads, then `:root` exposes every colour token in design.md section 7 with the documented value, and the body text renders in Inter (`next/font`), with JetBrains Mono available through `--font--mono`.
 2. Given any CSS file under `src/` except `src/styles/tokens.css` and the reference `src/styles/site.css`, when the style check runs, then it contains no raw colour (hex, `rgb()`, `rgba()`, `hsl()`) (D-17).
-3. Given a Button with an internal page href (starts with `/`, not a file) or a hash, when it renders, then it is a `next/link` anchor. Given an absolute `http(s)` URL or a `.pdf`, then it is a plain `<a>` that opens a new tab with `rel="noopener noreferrer"`. Given `mailto:`, then a plain `<a>` in the same tab (design.md section 6, rule 7).
-4. Given a Button, when it renders, then it carries `data-ui="button"` and `data-variant` set to `primary`, `secondary` or `nav`.
+3. Given a LinkButton with an internal page href (starts with `/`, not a file) or a hash, when it renders, then it is a `next/link` anchor. Given an absolute `http(s)` URL or a `.pdf`, then it is a plain `<a>` that opens a new tab with `rel="noopener noreferrer"`. Given `mailto:`, then a plain `<a>` in the same tab (design.md section 6, rule 7).
+4. Given a LinkButton, when it renders, then it carries `data-ui="link-button"` and `data-variant` set to `primary`, `secondary` or `nav`.
 5. Given a Chip, when it renders, then it carries `data-ui="chip"`, `data-tone` (`default` or `accent`) and `data-size` (`default` or `small`), defaulting to `default`.
 6. Given a SectionHead, when it renders, then it shows an Eyebrow and a real `<h2>` with the heading; with `meta`, it also shows the meta text and `data-layout="row"`.
 7. Given a StatusPill, when it renders, then the text is readable and the dot is hidden from assistive tech (`aria-hidden`).
@@ -36,7 +36,7 @@ Visual parity (hover colours, full-width buttons at 479 px or less, no overflow 
 
 | Component     | Props (plus forwarded native props)                                                            | Renders                                                  | Ports                                                               |
 | ------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------- |
-| `Button`      | `href: string`, `variant: "primary" \| "secondary" \| "nav"`, `children`                       | `next/link` or `<a>` (see AC3), `data-ui="button"`       | `.btn-primary`, `.btn-secondary`, `.btn-nav`                        |
+| `LinkButton`  | `href: string`, `variant: "primary" \| "secondary" \| "nav"`, `children`                       | `next/link` or `<a>` (see AC3), `data-ui="link-button"`  | `.btn-primary`, `.btn-secondary`, `.btn-nav`                        |
 | `Chip`        | `tone?: "default" \| "accent"`, `size?: "default" \| "small"`, `children`                      | `<span data-ui="chip">`                                  | `.chip`, `.chip-accent`, `.chip-sm`                                 |
 | `Eyebrow`     | `children`                                                                                     | `<p data-ui="eyebrow">`                                  | `.eyebrow`                                                          |
 | `SectionHead` | `eyebrow: string`, `heading: string`, `meta?: string`                                          | `<div data-ui="section-head">` with Eyebrow and `<h2>`   | `.section-head`, `.section-head-row`, `.section-meta`, `.heading-l` |
@@ -65,7 +65,7 @@ Props carry content as plain strings; components never import JSON (content stay
 
 | Component   | States                                                                                                                                                                                                                                  |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Button      | Default, hover (primary: `--accent--hover` fill; secondary and nav: accent border and text), focus-visible ring, pressed (no extra style in Webflow). Full width at 479 px or less (primary, secondary). Magnetic and roll come in F-16 |
+| LinkButton  | Default, hover (primary: `--accent--hover` fill; secondary and nav: accent border and text), focus-visible ring, pressed (no extra style in Webflow). Full width at 479 px or less (primary, secondary). Magnetic and roll come in F-16 |
 | Chip        | Default, accent, small; staggered reveal comes in F-09 via `data-ui="chip"`                                                                                                                                                             |
 | Eyebrow     | Static; reveal in F-09                                                                                                                                                                                                                  |
 | SectionHead | Stacked; row layout with `meta`, stacking again at 767 px or less                                                                                                                                                                       |
@@ -76,11 +76,11 @@ Reduced motion: nothing animates in F-02, so there is nothing to gate yet.
 
 **6. Edge cases**
 
-- Button hrefs in the content: `#work` and `/#work` (hash, `next/link`), `/resume.pdf` (file, plain `<a>`, new tab), `mailto:` (plain `<a>`), `https://...` (plain `<a>`, new tab). `/work/...` will move to `TransitionLink` in F-10, which wraps `next/link`.
+- LinkButton hrefs in the content: `#work` and `/#work` (hash, `next/link`), `/resume.pdf` (file, plain `<a>`, new tab), `mailto:` (plain `<a>`), `https://...` (plain `<a>`, new tab). `/work/...` will move to `TransitionLink` in F-10, which wraps `next/link`.
 - `next/link` must not prefetch `/resume.pdf`: files are routed to the plain `<a>` branch, never `Link`.
 - `site.css` uses longhand borders and radii (Webflow export). Shorthand is fine in the modules; the computed values must match.
 - `.status-dot` has a raw `rgba()` glow: use `color-mix()` with the token (AC2).
-- Button is always a link in the current content. A `<button>` is not needed until F-03's menu toggle, which has its own styles (`.nav-toggle`).
+- LinkButton is named for what it is: a link styled as a button. Every "button" in the current content navigates (a page, an anchor, a file or `mailto:`), so it renders `<a>`. A `<button>` is not needed until F-03's menu toggle, which has its own styles (`.nav-toggle`).
 - jsdom does not apply CSS Module styles or compute layout, so unit tests assert structure, attributes and accessibility, never colours or sizes.
 
 **7. Test plan** (tests first, Claude Code)
@@ -90,7 +90,7 @@ Reduced motion: nothing animates in F-02, so there is nothing to gate yet.
 | `e2e/tokens.spec.ts` on `/`: computed `:root` variables equal design.md values; body `font-family` resolves to the `next/font` Inter family and `document.fonts` reports it loaded                         | AC1                 |
 | `src/styles/no-raw-colours.test.ts` (Vitest, Node): scans CSS under `src/` except `tokens.css` and `site.css` for hex, `rgb`, `rgba`, `hsl`                                                                | AC2                 |
 | `src/styles/focus-ring.test.ts` (Vitest, Node): `globals.css` has a `:focus-visible` rule using `--accent`                                                                                                 | AC11                |
-| `Button.test.tsx`: link kind per href type, `target` and `rel`, `data-ui` and `data-variant`, forwarded props, merged `className`, axe                                                                     | AC3, AC4, AC9, AC10 |
+| `LinkButton.test.tsx`: link kind per href type, `target` and `rel`, `data-ui` and `data-variant`, forwarded props, merged `className`, axe                                                                 | AC3, AC4, AC9, AC10 |
 | `Chip.test.tsx`, `Eyebrow.test.tsx`, `SectionHead.test.tsx`, `StatusPill.test.tsx`, `Card.test.tsx`: attributes and defaults, `<h2>` and row layout, `aria-hidden` dot, `as` element, forwarded props, axe | AC5 to AC10         |
 
 **8. Task breakdown (one commit each)**
@@ -98,7 +98,7 @@ Reduced motion: nothing animates in F-02, so there is nothing to gate yet.
 1. `docs: add F-02 spec and D-30` (Claude Code)
 2. `test: add component test setup and failing F-02 tests` (Claude Code)
 3. `style: add global focus-visible ring` (Claude Code, base CSS)
-4. `feat(ui): add Button` (Erwin)
+4. `feat(ui): add LinkButton` (Erwin)
 5. `feat(ui): add Chip` (Erwin)
 6. `feat(ui): add Eyebrow and SectionHead` (Erwin)
 7. `feat(ui): add StatusPill` (Erwin)

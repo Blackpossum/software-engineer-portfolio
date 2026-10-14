@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// F-02 AC3, AC4, AC9, AC10. next/link is replaced by a plain anchor marked data-next-link,
+// F-02 AC3, AC4, AC9, AC10 (LinkButton). next/link is replaced by a plain anchor marked data-next-link,
 // so the test can tell which links go through the router.
 import type { ComponentProps } from "react";
 
@@ -8,7 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { axeViolations } from "@/test/axe";
 
-import { Button } from "./Button";
+import { LinkButton } from "./LinkButton";
 
 vi.mock("next/link", () => ({
   default: ({
@@ -26,14 +26,14 @@ const VARIANTS = ["primary", "secondary", "nav"] as const;
 
 function linkFor(href: string) {
   render(
-    <Button href={href} variant="primary">
+    <LinkButton href={href} variant="primary">
       Go
-    </Button>,
+    </LinkButton>,
   );
   return screen.getByRole("link", { name: "Go" });
 }
 
-describe("Button link kind", () => {
+describe("LinkButton link kind", () => {
   it.each(["/work/rover", "/", "#work", "/#work"])(
     "routes %s through next/link in the same tab",
     (href) => {
@@ -63,21 +63,21 @@ describe("Button link kind", () => {
   });
 });
 
-describe("Button hooks and props", () => {
+describe("LinkButton hooks and props", () => {
   it.each(VARIANTS)("marks the %s variant with data attributes", (variant) => {
     render(
-      <Button href="#work" variant={variant}>
+      <LinkButton href="#work" variant={variant}>
         Label
-      </Button>,
+      </LinkButton>,
     );
     const link = screen.getByRole("link", { name: "Label" });
-    expect(link).toHaveAttribute("data-ui", "button");
+    expect(link).toHaveAttribute("data-ui", "link-button");
     expect(link).toHaveAttribute("data-variant", variant);
   });
 
   it("forwards native props and merges className", () => {
     render(
-      <Button
+      <LinkButton
         aria-describedby="hint"
         className="extra"
         data-test="cta"
@@ -86,7 +86,7 @@ describe("Button hooks and props", () => {
         variant="secondary"
       >
         Label
-      </Button>,
+      </LinkButton>,
     );
     const link = screen.getByRole("link", { name: "Label" });
     expect(link).toHaveAttribute("aria-describedby", "hint");
@@ -98,9 +98,9 @@ describe("Button hooks and props", () => {
 
   it.each(VARIANTS)("has no axe violations as %s", async (variant) => {
     const { container } = render(
-      <Button href="/resume.pdf" variant={variant}>
+      <LinkButton href="/resume.pdf" variant={variant}>
         Résumé ↓
-      </Button>,
+      </LinkButton>,
     );
     expect(await axeViolations(container)).toEqual([]);
   });
