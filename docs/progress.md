@@ -112,8 +112,8 @@ Every content change after v1 is listed here with the date the Webflow site got 
 
 **New decisions:** D-28 (agent instruction files stay local, `docs/` public), D-29 (content fixes go to the kit and the repo together).
 
-**Teach-back and 2 questions:** pending. PR #1 merged before the teach-back; Erwin adds "How it works" to PR #1, then Claude Code asks 2 questions at the start of the next session.
+**Teach-back and 2 questions:** skipped (Erwin's call, 14 Oct). F-01 was all chores by Claude Code, so there was no Erwin-written code to explain. The 2 questions (why the loaders import `server-only`; `import type` and D-27) carry over to F-02, where they apply to Erwin's first components.
 
 **Weak spots:** none yet (no Erwin-written code this session).
 
-**Next step:** Erwin: teach-back in PR #1, confirm the Vercel preview on the session log PR, apply the em dash edits to Webflow after v1. Next session: F-02 Tokens, fonts, base reset and shared UI (first feature Erwin codes; Claude Code mentors).
+**Next step:** F-02 Tokens, fonts, base reset and shared UI (first feature Erwin codes; Claude Code mentors). Erwin applies the em dash edits to Webflow after v1. AC6 confirmed: Vercel posted a preview on PR #2.
