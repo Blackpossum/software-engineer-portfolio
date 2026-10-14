@@ -20,7 +20,7 @@ Why it matters: these six components appear in every section of the home page an
 
 1. Given the home page, when it loads, then `:root` exposes every colour token in design.md section 7 with the documented value, and the body text renders in Inter (`next/font`), with JetBrains Mono available through `--font--mono`.
 2. Given any CSS file under `src/` except `src/styles/tokens.css` and the reference `src/styles/site.css`, when the style check runs, then it contains no raw colour (hex, `rgb()`, `rgba()`, `hsl()`) (D-17).
-3. Given a LinkButton with an internal page href (starts with `/`, not a file) or a hash, when it renders, then it is a `next/link` anchor. Given an absolute `http(s)` URL or a `.pdf`, then it is a plain `<a>` that opens a new tab with `rel="noopener noreferrer"`. Given `mailto:`, then a plain `<a>` in the same tab (design.md section 6, rule 7).
+3. Given a LinkButton with an internal page href (starts with `/`, not a file) or a hash, when it renders, then it is a `next/link` anchor. Given an absolute `http(s)` URL, then it is a plain `<a>` that opens a new tab with `rel="noopener noreferrer"` (design.md section 6, rule 7). Given a local file (`.pdf`), then it is a plain `<a>` in the same tab with the `download` attribute, and a file name passed through the native `download` prop is kept (D-31). Given `mailto:`, then a plain `<a>` in the same tab.
 4. Given a LinkButton, when it renders, then it carries `data-ui="link-button"` and `data-variant` set to `primary`, `secondary` or `nav`.
 5. Given a Chip, when it renders, then it carries `data-ui="chip"`, `data-tone` (`default` or `accent`) and `data-size` (`default` or `small`), defaulting to `default`.
 6. Given a SectionHead, when it renders, then it shows an Eyebrow and a real `<h2>` with the heading; with `meta`, it also shows the meta text and `data-layout="row"`.
@@ -76,8 +76,9 @@ Reduced motion: nothing animates in F-02, so there is nothing to gate yet.
 
 **6. Edge cases**
 
-- LinkButton hrefs in the content: `#work` and `/#work` (hash, `next/link`), `/resume.pdf` (file, plain `<a>`, new tab), `mailto:` (plain `<a>`), `https://...` (plain `<a>`, new tab). `/work/...` will move to `TransitionLink` in F-10, which wraps `next/link`.
+- LinkButton hrefs in the content: `#work` and `/#work` (hash, `next/link`), `/resume.pdf` (file, plain `<a download>`, same tab, D-31), `mailto:` (plain `<a>`), `https://...` (plain `<a>`, new tab). `/work/...` will move to `TransitionLink` in F-10, which wraps `next/link`.
 - `next/link` must not prefetch `/resume.pdf`: files are routed to the plain `<a>` branch, never `Link`.
+- The résumé downloads, as on the live Webflow site (its link is a Google Drive `export=download` URL). The kit snapshot's `target="_blank"` was not the live behaviour (D-31). Case study PDFs are Google Drive `https` links and still open in a new tab.
 - `site.css` uses longhand borders and radii (Webflow export). Shorthand is fine in the modules; the computed values must match.
 - `.status-dot` has a raw `rgba()` glow: use `color-mix()` with the token (AC2).
 - LinkButton is named for what it is: a link styled as a button. Every "button" in the current content navigates (a page, an anchor, a file or `mailto:`), so it renders `<a>`. A `<button>` is not needed until F-03's menu toggle, which has its own styles (`.nav-toggle`).

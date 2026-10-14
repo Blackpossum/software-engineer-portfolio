@@ -46,14 +46,35 @@ describe("LinkButton link kind", () => {
 
   it.each([
     "https://github.com/Blackpossum",
-    "https://example.com",
-    "/resume.pdf",
+    "https://drive.google.com/file/d/case-study/view",
   ])("opens %s in a new tab as a plain anchor", (href) => {
     const link = linkFor(href);
     expect(link).not.toHaveAttribute("data-next-link");
     expect(link).toHaveAttribute("href", href);
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  });
+
+  it("downloads a local file in the same tab (D-31)", () => {
+    const link = linkFor("/resume.pdf");
+    expect(link).not.toHaveAttribute("data-next-link");
+    expect(link).toHaveAttribute("href", "/resume.pdf");
+    expect(link).toHaveAttribute("download");
+    expect(link).not.toHaveAttribute("target");
+  });
+
+  it("keeps a download file name passed by the caller", () => {
+    render(
+      <LinkButton
+        download="yosaphat-harwindra-cv.pdf"
+        href="/resume.pdf"
+        variant="nav"
+      >
+        Résumé ↓
+      </LinkButton>,
+    );
+    const link = screen.getByRole("link", { name: "Résumé ↓" });
+    expect(link).toHaveAttribute("download", "yosaphat-harwindra-cv.pdf");
   });
 
   it("keeps mailto links as a plain anchor in the same tab", () => {
