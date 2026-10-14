@@ -26,14 +26,14 @@ const VARIANTS = ["primary", "secondary", "compact"] as const;
 
 function linkFor(href: string) {
   render(
-    <LinkButton href={href} variant="primary">
+    <LinkButton href={href} id="link-button" variant="primary">
       Go
     </LinkButton>,
   );
   return screen.getByRole("link", { name: "Go" });
 }
 
-describe("LinkButton link kind", () => {
+describe("LinkButton link kind (D-32: explicit props decide)", () => {
   it.each(["/work/rover", "/", "#work", "/#work"])(
     "routes %s through next/link in the same tab",
     (href) => {
@@ -44,24 +44,45 @@ describe("LinkButton link kind", () => {
     },
   );
 
-  it.each([
-    "https://github.com/Blackpossum",
-    "https://drive.google.com/file/d/case-study/view",
-  ])("opens %s in a new tab as a plain anchor", (href) => {
-    const link = linkFor(href);
+  it("opens an externalLink in a new tab as a plain anchor", () => {
+    render(
+      <LinkButton
+        externalLink
+        href="https://github.com/Blackpossum"
+        variant="secondary"
+      >
+        GitHub
+      </LinkButton>,
+    );
+    const link = screen.getByRole("link", { name: "GitHub" });
     expect(link).not.toHaveAttribute("data-next-link");
-    expect(link).toHaveAttribute("href", href);
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    expect(link).not.toHaveAttribute("externalLink");
+    expect(link).not.toHaveAttribute("externallink");
   });
 
-  it("downloads a local file in the same tab (D-31)", () => {
-    const link = linkFor("/resume.pdf");
-    expect(link).not.toHaveAttribute("data-next-link");
-    expect(link).toHaveAttribute("href", "/resume.pdf");
-    expect(link).toHaveAttribute("download");
+  it("leaves an absolute URL without externalLink to next/link", () => {
+    const link = linkFor("https://github.com/Blackpossum");
+    expect(link).toHaveAttribute("data-next-link");
     expect(link).not.toHaveAttribute("target");
   });
+
+  it.each(["/resume.pdf", "/files/deck.pptx", "/files/report.docx"])(
+    "downloads %s in the same tab when download is set (D-31)",
+    (href) => {
+      render(
+        <LinkButton download href={href} variant="compact">
+          File
+        </LinkButton>,
+      );
+      const link = screen.getByRole("link", { name: "File" });
+      expect(link).not.toHaveAttribute("data-next-link");
+      expect(link).toHaveAttribute("href", href);
+      expect(link).toHaveAttribute("download");
+      expect(link).not.toHaveAttribute("target");
+    },
+  );
 
   it("keeps a download file name passed by the caller", () => {
     render(
@@ -77,9 +98,9 @@ describe("LinkButton link kind", () => {
     expect(link).toHaveAttribute("download", "yosaphat-harwindra-cv.pdf");
   });
 
-  it("keeps mailto links as a plain anchor in the same tab", () => {
+  it("hands mailto to next/link, which leaves it to the browser, in the same tab", () => {
     const link = linkFor("mailto:yosaphatharwindra@gmail.com");
-    expect(link).not.toHaveAttribute("data-next-link");
+    expect(link).toHaveAttribute("href", "mailto:yosaphatharwindra@gmail.com");
     expect(link).not.toHaveAttribute("target");
   });
 });
@@ -119,7 +140,7 @@ describe("LinkButton hooks and props", () => {
 
   it.each(VARIANTS)("has no axe violations as %s", async (variant) => {
     const { container } = render(
-      <LinkButton href="/resume.pdf" variant={variant}>
+      <LinkButton download href="/resume.pdf" variant={variant}>
         Résumé ↓
       </LinkButton>,
     );

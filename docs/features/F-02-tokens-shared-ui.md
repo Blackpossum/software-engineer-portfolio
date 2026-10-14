@@ -1,6 +1,6 @@
 # F-02 Tokens, fonts, base reset and shared UI
 
-**Status:** Approved by Erwin (14 Oct 2026); Button renamed to LinkButton and `nav` to `compact` (Erwin, 14 Oct) · **Stage:** 1 · **Size:** M · **Stories:** US-04, US-06 · **Branch:** `feat/F-02-tokens-shared-ui`
+**Status:** Approved by Erwin (14 Oct 2026); Button renamed to LinkButton, `nav` to `compact`, and behaviour set by explicit props (Erwin, 14 Oct) · **Stage:** 1 · **Size:** M · **Stories:** US-04, US-06 · **Branch:** `feat/F-02-tokens-shared-ui`
 
 **0. Concepts box**
 
@@ -20,7 +20,7 @@ Why it matters: these six components appear in every section of the home page an
 
 1. Given the home page, when it loads, then `:root` exposes every colour token in design.md section 7 with the documented value, and the body text renders in Inter (`next/font`), with JetBrains Mono available through `--font--mono`.
 2. Given any CSS file under `src/` except `src/styles/tokens.css` and the reference `src/styles/site.css`, when the style check runs, then it contains no raw colour (hex, `rgb()`, `rgba()`, `hsl()`) (D-17).
-3. Given a LinkButton with an internal page href (starts with `/`, not a file) or a hash, when it renders, then it is a `next/link` anchor. Given an absolute `http(s)` URL, then it is a plain `<a>` that opens a new tab with `rel="noopener noreferrer"` (design.md section 6, rule 7). Given a local file (`.pdf`), then it is a plain `<a>` in the same tab with the `download` attribute, and a file name passed through the native `download` prop is kept (D-31). Given `mailto:`, then a plain `<a>` in the same tab.
+3. Given a LinkButton, when it renders, then what it does comes only from explicit props (D-32): with `externalLink`, it is a plain `<a>` that opens a new tab with `rel="noopener noreferrer"` (design.md section 6, rule 7); with `download` (a boolean or a file name), it is a plain `<a download>` in the same tab (D-31); otherwise it is a `next/link` anchor in the same tab, which also covers internal pages, hashes and `mailto:` (Next leaves non-local URLs to the browser). `externalLink` never reaches the DOM.
 4. Given a LinkButton, when it renders, then it carries `data-ui="link-button"` and `data-variant` set to `primary`, `secondary` or `compact`.
 5. Given a Chip, when it renders, then it carries `data-ui="chip"`, `data-tone` (`default` or `accent`) and `data-size` (`default` or `small`), defaulting to `default`.
 6. Given a SectionHead, when it renders, then it shows an Eyebrow and a real `<h2>` with the heading; with `meta`, it also shows the meta text and `data-layout="row"`.
@@ -34,14 +34,14 @@ Visual parity (hover colours, full-width buttons at 479 px or less, no overflow 
 
 **3. API contract** (all Server Components in `src/components/ui/`, one folder each with `Name.tsx`, `Name.module.css` and `Name.test.tsx`)
 
-| Component     | Props (plus forwarded native props)                                                            | Renders                                                  | Ports                                                               |
-| ------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------- |
-| `LinkButton`  | `href: string`, `variant: "primary" \| "secondary" \| "compact"`, `children`                   | `next/link` or `<a>` (see AC3), `data-ui="link-button"`  | `.btn-primary`, `.btn-secondary`, `.btn-nav` (as `compact`)         |
-| `Chip`        | `tone?: "default" \| "accent"`, `size?: "default" \| "small"`, `children`                      | `<span data-ui="chip">`                                  | `.chip`, `.chip-accent`, `.chip-sm`                                 |
-| `Eyebrow`     | `children`                                                                                     | `<p data-ui="eyebrow">`                                  | `.eyebrow`                                                          |
-| `SectionHead` | `eyebrow: string`, `heading: string`, `meta?: string`                                          | `<div data-ui="section-head">` with Eyebrow and `<h2>`   | `.section-head`, `.section-head-row`, `.section-meta`, `.heading-l` |
-| `StatusPill`  | `children`                                                                                     | `<span data-ui="status-pill">` with an `aria-hidden` dot | `.status-pill`, `.status-dot`                                       |
-| `Card`        | `size: "sm" \| "md" \| "lg" \| "xl" \| "media"`, `as?: "div" \| "article" \| "li"`, `children` | `<div data-ui="card">` (or `as`)                         | Shared surface of the six card classes, with the sizes below        |
+| Component     | Props (plus forwarded native props)                                                                                         | Renders                                                  | Ports                                                               |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------- |
+| `LinkButton`  | `href: string`, `variant: "primary" \| "secondary" \| "compact"`, `externalLink?: boolean`, `download` (native), `children` | `next/link` or `<a>` (see AC3), `data-ui="link-button"`  | `.btn-primary`, `.btn-secondary`, `.btn-nav` (as `compact`)         |
+| `Chip`        | `tone?: "default" \| "accent"`, `size?: "default" \| "small"`, `children`                                                   | `<span data-ui="chip">`                                  | `.chip`, `.chip-accent`, `.chip-sm`                                 |
+| `Eyebrow`     | `children`                                                                                                                  | `<p data-ui="eyebrow">`                                  | `.eyebrow`                                                          |
+| `SectionHead` | `eyebrow: string`, `heading: string`, `meta?: string`                                                                       | `<div data-ui="section-head">` with Eyebrow and `<h2>`   | `.section-head`, `.section-head-row`, `.section-meta`, `.heading-l` |
+| `StatusPill`  | `children`                                                                                                                  | `<span data-ui="status-pill">` with an `aria-hidden` dot | `.status-pill`, `.status-dot`                                       |
+| `Card`        | `size: "sm" \| "md" \| "lg" \| "xl" \| "media"`, `as?: "div" \| "article" \| "li"`, `children`                              | `<div data-ui="card">` (or `as`)                         | Shared surface of the six card classes, with the sizes below        |
 
 Card sizes, taken from `site.css` (all share `--bg--surface`, a 1 px `--bg--raised` border):
 
@@ -76,8 +76,8 @@ Reduced motion: nothing animates in F-02, so there is nothing to gate yet.
 
 **6. Edge cases**
 
-- LinkButton hrefs in the content: `#work` and `/#work` (hash, `next/link`), `/resume.pdf` (file, plain `<a download>`, same tab, D-31), `mailto:` (plain `<a>`), `https://...` (plain `<a>`, new tab). `/work/...` will move to `TransitionLink` in F-10, which wraps `next/link`.
-- `next/link` must not prefetch `/resume.pdf`: files are routed to the plain `<a>` branch, never `Link`.
+- LinkButton links in the content: `#work` and `/#work` (`next/link`), `/resume.pdf` (needs `download`), `mailto:` (`next/link`, which hands it to the browser), `https://...` (needs `externalLink`). The section components set the props when they render the content (F-03 onward). `/work/...` will move to `TransitionLink` in F-10, which must also skip non-local URLs.
+- A file link without `download` and an absolute URL without `externalLink` both fall through to `next/link`: the caller is responsible for the props (D-32). `next/link` would then prefetch a local file as if it were a page, so file links must always pass `download`.
 - The résumé downloads, as on the live Webflow site (its link is a Google Drive `export=download` URL). The kit snapshot's `target="_blank"` was not the live behaviour (D-31). Case study PDFs are Google Drive `https` links and still open in a new tab.
 - `site.css` uses longhand borders and radii (Webflow export). Shorthand is fine in the modules; the computed values must match.
 - `.status-dot` has a raw `rgba()` glow: use `color-mix()` with the token (AC2).
