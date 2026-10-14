@@ -22,7 +22,7 @@ vi.mock("next/link", () => ({
   ),
 }));
 
-const VARIANTS = ["primary", "secondary", "nav"] as const;
+const VARIANTS = ["primary", "secondary", "compact"] as const;
 
 function linkFor(href: string) {
   render(
@@ -68,7 +68,7 @@ describe("LinkButton link kind", () => {
       <LinkButton
         download="yosaphat-harwindra-cv.pdf"
         href="/resume.pdf"
-        variant="nav"
+        variant="compact"
       >
         Résumé ↓
       </LinkButton>,
