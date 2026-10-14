@@ -1,6 +1,6 @@
 # Progress
 
-**Next feature: F-02 Tokens, fonts, base reset and shared UI.** F-01 merged on 14 Oct (PR #1); its teach-back is still pending.
+**Next feature: F-02 Tokens, fonts, base reset and shared UI.** F-01 merged on 14 Oct (PR #1 and #2).
 
 Production (D-08): https://software-engineer-portfolio-lovat.vercel.app (`software-engineer-portfolio.vercel.app` belongs to someone else). Previews stay behind Vercel login.
 

@@ -16,7 +16,7 @@ const Action = Link.extend({ variant: z.enum(["primary", "secondary"]) });
 const LabelText = z.object({ label: Text, text: Text });
 const Stat = z.object({ label: Text, sub: Text, value: Text });
 
-// Section ids are fixed because nav anchors depend on them (design.md section 6, rule 6).
+// Section ids are fixed because nav anchors depend on them
 const Section = <Id extends string>(id: Id) =>
   z.object({ eyebrow: Text, heading: Text, id: z.literal(id) });
 
