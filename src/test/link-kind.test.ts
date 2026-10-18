@@ -2,7 +2,7 @@
 // and TextLink (later) all use this one rule.
 import { describe, expect, it } from "vitest";
 
-import { linkKind } from "./link-kind";
+import { linkKind } from "@/lib/link-kind";
 
 describe("linkKind", () => {
   it.each([
