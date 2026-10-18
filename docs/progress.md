@@ -4,7 +4,7 @@
 
 Production (D-08): https://software-engineer-portfolio-lovat.vercel.app (`software-engineer-portfolio.vercel.app` belongs to someone else). Previews stay behind Vercel login.
 
-Current stage: 1, Foundation (Days 1 to 2). Day 1 is 14 Oct 2026 (Erwin's call, 14 Oct). Target for full parity: Day 14 = 27 Oct; hard cap Day 21 = 3 Nov.
+Current stage: 1, Foundation (Days 1 to 2). Timebox shifted by 4 days on 19 Oct (D-34): Day 1 = 18 Oct, so 19 Oct is Day 2. v1 (Day 7) = 24 Oct; full parity (Day 14) = 31 Oct; hard cap (Day 21) = 7 Nov. Originally Day 1 was 14 Oct.
 
 Timebox (D-09): full parity in 14 days, hard cap 21. Week 1 (Days 1 to 7) must end with a shippable v1 on `vercel.app`.
 
