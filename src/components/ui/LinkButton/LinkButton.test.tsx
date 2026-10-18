@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// F-02 AC3, AC4, AC9, AC10 (LinkButton). next/link is replaced by a plain anchor marked data-next-link,
+// F-02 AC3, AC4, AC9, AC10 (LinkButton, D-33). next/link is replaced by a plain anchor marked data-next-link,
 // so the test can tell which links go through the router.
 import type { ComponentProps } from "react";
 
@@ -26,57 +26,42 @@ const VARIANTS = ["primary", "secondary", "compact"] as const;
 
 function linkFor(href: string) {
   render(
-    <LinkButton href={href} id="link-button" variant="primary">
+    <LinkButton href={href} variant="primary">
       Go
     </LinkButton>,
   );
   return screen.getByRole("link", { name: "Go" });
 }
 
-describe("LinkButton link kind (D-32: explicit props decide)", () => {
+describe("LinkButton link kind (D-33: href decides through linkKind)", () => {
   it.each(["/work/rover", "/", "#work", "/#work"])(
-    "routes %s through next/link in the same tab",
+    "routes the page %s through next/link in the same tab",
     (href) => {
       const link = linkFor(href);
       expect(link).toHaveAttribute("data-next-link");
       expect(link).toHaveAttribute("href", href);
       expect(link).not.toHaveAttribute("target");
+      expect(link).not.toHaveAttribute("download");
     },
   );
 
-  it("opens an externalLink in a new tab as a plain anchor", () => {
-    render(
-      <LinkButton
-        externalLink
-        href="https://github.com/Blackpossum"
-        variant="secondary"
-      >
-        GitHub
-      </LinkButton>,
-    );
-    const link = screen.getByRole("link", { name: "GitHub" });
+  it.each([
+    "https://github.com/Blackpossum",
+    "https://wa.me/6285117764122",
+    // eslint-disable-next-line unicorn/prefer-https -- plain http is the case under test
+    "http://example.com",
+  ])("opens the external %s in a new tab as a plain anchor", (href) => {
+    const link = linkFor(href);
     expect(link).not.toHaveAttribute("data-next-link");
+    expect(link).toHaveAttribute("href", href);
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
-    expect(link).not.toHaveAttribute("externalLink");
-    expect(link).not.toHaveAttribute("externallink");
-  });
-
-  it("leaves an absolute URL without externalLink to next/link", () => {
-    const link = linkFor("https://github.com/Blackpossum");
-    expect(link).toHaveAttribute("data-next-link");
-    expect(link).not.toHaveAttribute("target");
   });
 
   it.each(["/resume.pdf", "/files/deck.pptx", "/files/report.docx"])(
-    "downloads %s in the same tab when download is set (D-31)",
+    "downloads the file %s in the same tab (D-31)",
     (href) => {
-      render(
-        <LinkButton download href={href} variant="compact">
-          File
-        </LinkButton>,
-      );
-      const link = screen.getByRole("link", { name: "File" });
+      const link = linkFor(href);
       expect(link).not.toHaveAttribute("data-next-link");
       expect(link).toHaveAttribute("href", href);
       expect(link).toHaveAttribute("download");
@@ -98,11 +83,16 @@ describe("LinkButton link kind (D-32: explicit props decide)", () => {
     expect(link).toHaveAttribute("download", "yosaphat-harwindra-cv.pdf");
   });
 
-  it("hands mailto to next/link, which leaves it to the browser, in the same tab", () => {
-    const link = linkFor("mailto:yosaphatharwindra@gmail.com");
-    expect(link).toHaveAttribute("href", "mailto:yosaphatharwindra@gmail.com");
-    expect(link).not.toHaveAttribute("target");
-  });
+  it.each(["mailto:yosaphatharwindra@gmail.com", "tel:+6285117764122"])(
+    "keeps %s as a plain anchor in the same tab",
+    (href) => {
+      const link = linkFor(href);
+      expect(link).not.toHaveAttribute("data-next-link");
+      expect(link).toHaveAttribute("href", href);
+      expect(link).not.toHaveAttribute("target");
+      expect(link).not.toHaveAttribute("download");
+    },
+  );
 });
 
 describe("LinkButton hooks and props", () => {
