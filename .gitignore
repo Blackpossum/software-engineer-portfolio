@@ -2,7 +2,7 @@
 
 # dependencies
 /node_modules
-/graphify-out
+graphify-out/
 /.pnp
 .pnp.*
 .yarn/*
