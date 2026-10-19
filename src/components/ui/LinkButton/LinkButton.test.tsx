@@ -24,7 +24,7 @@ vi.mock("next/link", () => ({
 
 type LinkType = ComponentProps<typeof LinkButton>["type"];
 
-const VARIANTS = ["primary", "secondary", "compact"] as const;
+const VARIANTS = ["primary", "secondary", "compact", "link"] as const;
 
 function linkFor(type: LinkType, href: string) {
   render(

@@ -1,6 +1,6 @@
 # F-02 Tokens, fonts, base reset and shared UI
 
-**Status:** Approved by Erwin (14 Oct 2026); Button renamed to LinkButton, `nav` to `compact`, and behaviour from an explicit `type` prop (D-36, Erwin, 19 Oct) · **Stage:** 1 · **Size:** M · **Stories:** US-04, US-06 · **Branch:** `feat/F-02-tokens-shared-ui`
+**Status:** Approved by Erwin (14 Oct 2026); Button renamed to LinkButton, `nav` to `compact`, behaviour from an explicit `type` prop (D-36) and a `link` variant (Erwin, 19 Oct) · **Stage:** 1 · **Size:** M · **Stories:** US-04, US-06 · **Branch:** `feat/F-02-tokens-shared-ui`
 
 **0. Concepts box**
 
@@ -21,7 +21,7 @@ Why it matters: these six components appear in every section of the home page an
 1. Given the home page, when it loads, then `:root` exposes every colour token in design.md section 7 with the documented value, and the body text renders in Inter (`next/font`), with JetBrains Mono available through `--font--mono`.
 2. Given any CSS file under `src/` except `src/styles/tokens.css` and the reference `src/styles/site.css`, when the style check runs, then it contains no raw colour (hex, `rgb()`, `rgba()`, `hsl()`) (D-17).
 3. Given a LinkButton, when it renders, then what it does comes only from its required `type` prop (D-36): `page` renders `next/link` in the same tab; `external` is a plain `<a>` that opens a new tab with `rel="noopener noreferrer"` (design.md section 6, rule 7); `download` is a plain `<a download>` in the same tab, and a file name passed through the native `download` prop is kept (D-31); `app` (`mailto:`, `tel:`) is a plain `<a>` in the same tab. The element never gets a native `type` attribute.
-4. Given a LinkButton, when it renders, then it carries `data-ui="link-button"` and `data-variant` set to `primary`, `secondary` or `compact`.
+4. Given a LinkButton, when it renders, then it carries `data-ui="link-button"` and `data-variant` set to `primary`, `secondary`, `compact` or `link`.
 5. Given a Chip, when it renders, then it carries `data-ui="chip"`, `data-tone` (`default` or `accent`) and `data-size` (`default` or `small`), defaulting to `default`.
 6. Given a SectionHead, when it renders, then it shows an Eyebrow and a real `<h2>` with the heading; with `meta`, it also shows the meta text and `data-layout="row"`.
 7. Given a StatusPill, when it renders, then the text is readable and the dot is hidden from assistive tech (`aria-hidden`).
@@ -34,14 +34,14 @@ Visual parity (hover colours, full-width buttons at 479 px or less, no overflow 
 
 **3. API contract** (all Server Components in `src/components/ui/`, one folder each with `Name.tsx`, `Name.module.css` and `Name.test.tsx`)
 
-| Component     | Props (plus forwarded native props)                                                                                               | Renders                                                  | Ports                                                               |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------- |
-| `LinkButton`  | `href: string`, `type: "page" \| "external" \| "download" \| "app"`, `variant: "primary" \| "secondary" \| "compact"`, `children` | `next/link` or `<a>` (see AC3), `data-ui="link-button"`  | `.btn-primary`, `.btn-secondary`, `.btn-nav` (as `compact`)         |
-| `Chip`        | `tone?: "default" \| "accent"`, `size?: "default" \| "small"`, `children`                                                         | `<span data-ui="chip">`                                  | `.chip`, `.chip-accent`, `.chip-sm`                                 |
-| `Eyebrow`     | `children`                                                                                                                        | `<p data-ui="eyebrow">`                                  | `.eyebrow`                                                          |
-| `SectionHead` | `eyebrow: string`, `heading: string`, `meta?: string`                                                                             | `<div data-ui="section-head">` with Eyebrow and `<h2>`   | `.section-head`, `.section-head-row`, `.section-meta`, `.heading-l` |
-| `StatusPill`  | `children`                                                                                                                        | `<span data-ui="status-pill">` with an `aria-hidden` dot | `.status-pill`, `.status-dot`                                       |
-| `Card`        | `size: "sm" \| "md" \| "lg" \| "xl" \| "media"`, `as?: "div" \| "article" \| "li"`, `children`                                    | `<div data-ui="card">` (or `as`)                         | Shared surface of the six card classes, with the sizes below        |
+| Component     | Props (plus forwarded native props)                                                                                                         | Renders                                                  | Ports                                                                                     |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `LinkButton`  | `href: string`, `type: "page" \| "external" \| "download" \| "app"`, `variant: "primary" \| "secondary" \| "compact" \| "link"`, `children` | `next/link` or `<a>` (see AC3), `data-ui="link-button"`  | `.btn-primary`, `.btn-secondary`, `.btn-nav` (as `compact`), `.contact-email` (as `link`) |
+| `Chip`        | `tone?: "default" \| "accent"`, `size?: "default" \| "small"`, `children`                                                                   | `<span data-ui="chip">`                                  | `.chip`, `.chip-accent`, `.chip-sm`                                                       |
+| `Eyebrow`     | `children`                                                                                                                                  | `<p data-ui="eyebrow">`                                  | `.eyebrow`                                                                                |
+| `SectionHead` | `eyebrow: string`, `heading: string`, `meta?: string`                                                                                       | `<div data-ui="section-head">` with Eyebrow and `<h2>`   | `.section-head`, `.section-head-row`, `.section-meta`, `.heading-l`                       |
+| `StatusPill`  | `children`                                                                                                                                  | `<span data-ui="status-pill">` with an `aria-hidden` dot | `.status-pill`, `.status-dot`                                                             |
+| `Card`        | `size: "sm" \| "md" \| "lg" \| "xl" \| "media"`, `as?: "div" \| "article" \| "li"`, `children`                                              | `<div data-ui="card">` (or `as`)                         | Shared surface of the six card classes, with the sizes below                              |
 
 Card sizes, taken from `site.css` (all share `--bg--surface`, a 1 px `--bg--raised` border):
 
@@ -63,14 +63,14 @@ Props carry content as plain strings; components never import JSON (content stay
 
 **5. Frontend states**
 
-| Component   | States                                                                                                                                                                                                                                      |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| LinkButton  | Default, hover (primary: `--accent--hover` fill; secondary and compact: accent border and text), focus-visible ring, pressed (no extra style in Webflow). Full width at 479 px or less (primary, secondary). Magnetic and roll come in F-16 |
-| Chip        | Default, accent, small; staggered reveal comes in F-09 via `data-ui="chip"`                                                                                                                                                                 |
-| Eyebrow     | Static; reveal in F-09                                                                                                                                                                                                                      |
-| SectionHead | Stacked; row layout with `meta`, stacking again at 767 px or less                                                                                                                                                                           |
-| StatusPill  | Dot with the `--success` glow, written as `color-mix(in srgb, var(--success) 22%, transparent)` instead of the raw `rgba()` in `site.css`                                                                                                   |
-| Card        | Five sizes as above; hover glow and tilt come in F-16                                                                                                                                                                                       |
+| Component   | States                                                                                                                                                                                                                                                               |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| LinkButton  | Default, hover (primary: `--accent--hover` fill; secondary and compact: accent border and text; link: text turns accent), focus-visible ring, pressed (no extra style in Webflow). Full width at 479 px or less (primary, secondary). Magnetic and roll come in F-16 |
+| Chip        | Default, accent, small; staggered reveal comes in F-09 via `data-ui="chip"`                                                                                                                                                                                          |
+| Eyebrow     | Static; reveal in F-09                                                                                                                                                                                                                                               |
+| SectionHead | Stacked; row layout with `meta`, stacking again at 767 px or less                                                                                                                                                                                                    |
+| StatusPill  | Dot with the `--success` glow, written as `color-mix(in srgb, var(--success) 22%, transparent)` instead of the raw `rgba()` in `site.css`                                                                                                                            |
+| Card        | Five sizes as above; hover glow and tilt come in F-16                                                                                                                                                                                                                |
 
 Reduced motion: nothing animates in F-02, so there is nothing to gate yet.
 
@@ -82,6 +82,7 @@ Reduced motion: nothing animates in F-02, so there is nothing to gate yet.
 - `site.css` uses longhand borders and radii (Webflow export). Shorthand is fine in the modules; the computed values must match.
 - `.status-dot` has a raw `rgba()` glow: use `color-mix()` with the token (AC2).
 - `variant` describes only how a LinkButton looks: `primary` (lime fill), `secondary` (outlined) and `compact` (the smaller outlined style, `.btn-nav` in Webflow). What a link does comes only from `href` (AC3), so the two props can never disagree (Erwin and Claude Code, 14 Oct). `nav` was renamed to `compact` because it named a place, not a look.
+- `link` is the large text-style look of the contact email (`.contact-email`): 30 px text with a 3 px `--accent` bottom border, 22 px at 767 px or less and 19 px at 479 px or less, `word-break: break-all` so a long address never overflows. The name follows the common `variant="link"` convention for a button-family element that looks like a text link (Erwin, 19 Oct). F-18's copy-to-clipboard wraps this LinkButton in a client component and passes `onClick` through.
 - LinkButton is named for what it is: a link styled as a button. Every "button" in the current content navigates (a page, an anchor, a file or `mailto:`), so it renders `<a>`. A `<button>` is not needed until F-03's menu toggle, which has its own styles (`.nav-toggle`).
 - jsdom does not apply CSS Module styles or compute layout, so unit tests assert structure, attributes and accessibility, never colours or sizes.
 
