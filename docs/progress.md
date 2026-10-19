@@ -65,11 +65,15 @@ Fill these in as they are measured: first-load JavaScript per route (Stage 1 bas
 
 ## Help ladder: rung 4 (pair) assists
 
-None yet.
+| Date       | Feature | What Claude Code wrote                                                                                                                                                 | Erwin's explain-back and answers                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ---------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-10-19 | F-02    | `LinkButton.tsx` (type-driven `switch`, `clsx` classes, `data-*` hooks), `LinkButton.module.css` (ported from `.btn-*` and `.contact-email`), `Icons/ExternalIcon.tsx` | `type` decides behaviour, `variant` decides styling, the native `type` means something else (mechanism added by Claude: `Omit` plus destructuring before `...rest`). Questions: a mislabelled `type="page"` on `mailto:` still opens mail through `next/link`, caught by the content schema rule once `type` is in the JSON (correct); `noopener` stops the new page controlling this tab (correct), `noreferrer` stops sending the Referer (close) |
 
 ## Weak spots to revisit
 
-None yet.
+- Links vs buttons and what decides behaviour: settled after several rounds (D-32, D-33, D-36). Revisit by having Erwin pick `type` for every link when F-03 and F-04 add them to the JSON.
+- `target` vs `rel`: first answer mixed up which attribute opens a new tab.
+- SVG imports are not components without SVGR (the `withIcon` crash).
 
 ## Webflow sync log (D-22)
 
