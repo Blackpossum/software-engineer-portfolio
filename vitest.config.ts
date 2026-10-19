@@ -1,7 +1,12 @@
 import path from "node:path";
+import svgr from "vite-plugin-svgr";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
+  // Same as the Turbopack rule in next.config.ts: an imported .svg is a React component (D-37).
+  plugins: [
+    svgr({ include: "**/*.svg", svgrOptions: { exportType: "default" } }),
+  ],
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "src"),
