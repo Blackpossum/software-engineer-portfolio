@@ -1,0 +1,84 @@
+/* Ported from .btn-primary, .btn-secondary and .btn-nav in src/styles/site.css. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 10px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.primary {
+  justify-content: center;
+  padding: 16px 26px;
+  background-color: var(--accent);
+  color: var(--bg--base);
+  font-size: 16px;
+  line-height: 1.2;
+  transition:
+    background-color 200ms ease,
+    transform 200ms ease;
+}
+
+.primary:hover {
+  background-color: var(--accent--hover);
+}
+
+.secondary {
+  justify-content: center;
+  padding: 15px 26px;
+  border: 1px solid var(--text--secondary);
+  color: var(--text--primary);
+  font-size: 16px;
+  line-height: 1.2;
+  transition:
+    border-color 200ms ease,
+    color 200ms ease;
+}
+
+.compact {
+  padding: 9px 18px;
+  border: 1px solid var(--text--secondary);
+  color: var(--text--primary);
+  font-size: 14px;
+  transition:
+    border-color 200ms ease,
+    color 200ms ease;
+}
+
+.secondary:hover,
+.compact:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.link {
+  padding-bottom: 6px;
+  border-bottom: 3px solid var(--accent);
+  border-radius: 0%;
+  color: var(--text--primary);
+  font-size: 30px;
+  letter-spacing: -0.01em;
+  word-break: break-all;
+  transition: color 200ms ease;
+}
+
+.link:hover {
+  color: var(--accent);
+}
+
+@media (max-width: 767px) {
+  .link {
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 479px) {
+  .primary,
+  .secondary {
+    width: 100%;
+  }
+
+  .link {
+    font-size: 19px;
+  }
+}
