@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-// F-02 AC3, AC4, AC9, AC10 (LinkButton, D-33). next/link is replaced by a plain anchor marked data-next-link,
-// so the test can tell which links go through the router.
+// F-02 AC3, AC4, AC9, AC10 (LinkButton, D-36). next/link is replaced by a plain anchor marked
+// data-next-link, so the test can tell which links go through the router.
 import type { ComponentProps } from "react";
 
 import { render, screen } from "@testing-library/react";
@@ -22,22 +22,24 @@ vi.mock("next/link", () => ({
   ),
 }));
 
+type LinkType = ComponentProps<typeof LinkButton>["type"];
+
 const VARIANTS = ["primary", "secondary", "compact"] as const;
 
-function linkFor(href: string) {
+function linkFor(type: LinkType, href: string) {
   render(
-    <LinkButton href={href} variant="primary">
+    <LinkButton href={href} type={type} variant="primary">
       Go
     </LinkButton>,
   );
   return screen.getByRole("link", { name: "Go" });
 }
 
-describe("LinkButton link kind (D-33: href decides through linkKind)", () => {
+describe("LinkButton type (D-36: the type prop decides)", () => {
   it.each(["/work/rover", "/", "#work", "/#work"])(
     "routes the page %s through next/link in the same tab",
     (href) => {
-      const link = linkFor(href);
+      const link = linkFor("page", href);
       expect(link).toHaveAttribute("data-next-link");
       expect(link).toHaveAttribute("href", href);
       expect(link).not.toHaveAttribute("target");
@@ -45,23 +47,21 @@ describe("LinkButton link kind (D-33: href decides through linkKind)", () => {
     },
   );
 
-  it.each([
-    "https://github.com/Blackpossum",
-    "https://wa.me/6285117764122",
-    // eslint-disable-next-line unicorn/prefer-https -- plain http is the case under test
-    "http://example.com",
-  ])("opens the external %s in a new tab as a plain anchor", (href) => {
-    const link = linkFor(href);
-    expect(link).not.toHaveAttribute("data-next-link");
-    expect(link).toHaveAttribute("href", href);
-    expect(link).toHaveAttribute("target", "_blank");
-    expect(link).toHaveAttribute("rel", "noopener noreferrer");
-  });
+  it.each(["https://github.com/Blackpossum", "https://wa.me/6285117764122"])(
+    "opens the external %s in a new tab as a plain anchor",
+    (href) => {
+      const link = linkFor("external", href);
+      expect(link).not.toHaveAttribute("data-next-link");
+      expect(link).toHaveAttribute("href", href);
+      expect(link).toHaveAttribute("target", "_blank");
+      expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    },
+  );
 
   it.each(["/resume.pdf", "/files/deck.pptx", "/files/report.docx"])(
-    "downloads the file %s in the same tab (D-31)",
+    "downloads %s in the same tab (D-31)",
     (href) => {
-      const link = linkFor(href);
+      const link = linkFor("download", href);
       expect(link).not.toHaveAttribute("data-next-link");
       expect(link).toHaveAttribute("href", href);
       expect(link).toHaveAttribute("download");
@@ -74,6 +74,7 @@ describe("LinkButton link kind (D-33: href decides through linkKind)", () => {
       <LinkButton
         download="yosaphat-harwindra-cv.pdf"
         href="/resume.pdf"
+        type="download"
         variant="compact"
       >
         Résumé ↓
@@ -84,13 +85,21 @@ describe("LinkButton link kind (D-33: href decides through linkKind)", () => {
   });
 
   it.each(["mailto:yosaphatharwindra@gmail.com", "tel:+6285117764122"])(
-    "keeps %s as a plain anchor in the same tab",
+    "keeps the app link %s as a plain anchor in the same tab",
     (href) => {
-      const link = linkFor(href);
+      const link = linkFor("app", href);
       expect(link).not.toHaveAttribute("data-next-link");
       expect(link).toHaveAttribute("href", href);
       expect(link).not.toHaveAttribute("target");
       expect(link).not.toHaveAttribute("download");
+    },
+  );
+
+  it.each(["page", "external", "download", "app"] as const)(
+    "never renders a native type attribute for %s",
+    (type) => {
+      const link = linkFor(type, type === "page" ? "#work" : "/resume.pdf");
+      expect(link).not.toHaveAttribute("type");
     },
   );
 });
@@ -98,7 +107,7 @@ describe("LinkButton link kind (D-33: href decides through linkKind)", () => {
 describe("LinkButton hooks and props", () => {
   it.each(VARIANTS)("marks the %s variant with data attributes", (variant) => {
     render(
-      <LinkButton href="#work" variant={variant}>
+      <LinkButton href="#work" type="page" variant={variant}>
         Label
       </LinkButton>,
     );
@@ -115,6 +124,7 @@ describe("LinkButton hooks and props", () => {
         data-test="cta"
         href="#work"
         id="cta"
+        type="page"
         variant="secondary"
       >
         Label
@@ -130,7 +140,7 @@ describe("LinkButton hooks and props", () => {
 
   it.each(VARIANTS)("has no axe violations as %s", async (variant) => {
     const { container } = render(
-      <LinkButton download href="/resume.pdf" variant={variant}>
+      <LinkButton href="/resume.pdf" type="download" variant={variant}>
         Résumé ↓
       </LinkButton>,
     );

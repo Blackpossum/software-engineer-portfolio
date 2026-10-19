@@ -1,6 +1,6 @@
 # F-02 Tokens, fonts, base reset and shared UI
 
-**Status:** Approved by Erwin (14 Oct 2026); Button renamed to LinkButton, `nav` to `compact`, and behaviour from `href` through `linkKind` (D-33, Erwin, 19 Oct) · **Stage:** 1 · **Size:** M · **Stories:** US-04, US-06 · **Branch:** `feat/F-02-tokens-shared-ui`
+**Status:** Approved by Erwin (14 Oct 2026); Button renamed to LinkButton, `nav` to `compact`, and behaviour from an explicit `type` prop (D-36, Erwin, 19 Oct) · **Stage:** 1 · **Size:** M · **Stories:** US-04, US-06 · **Branch:** `feat/F-02-tokens-shared-ui`
 
 **0. Concepts box**
 
@@ -20,7 +20,7 @@ Why it matters: these six components appear in every section of the home page an
 
 1. Given the home page, when it loads, then `:root` exposes every colour token in design.md section 7 with the documented value, and the body text renders in Inter (`next/font`), with JetBrains Mono available through `--font--mono`.
 2. Given any CSS file under `src/` except `src/styles/tokens.css` and the reference `src/styles/site.css`, when the style check runs, then it contains no raw colour (hex, `rgb()`, `rgba()`, `hsl()`) (D-17).
-3. Given a LinkButton, when it renders, then what it does comes only from its `href`, through the shared helper `linkKind(href)` (D-33): `page` (a hash, or a local path without a file extension, such as `#work`, `/#work`, `/work/rover`) renders `next/link`; `external` (`http://` or `https://`, including `https://wa.me/...`) is a plain `<a>` that opens a new tab with `rel="noopener noreferrer"` (design.md section 6, rule 7); `file` (a local path with an extension, such as `/resume.pdf`, `/files/deck.pptx`) is a plain `<a>` in the same tab with `download`, and a file name passed through the native `download` prop is kept (D-31); `other` (`mailto:`, `tel:` or any other scheme) is a plain `<a>` in the same tab.
+3. Given a LinkButton, when it renders, then what it does comes only from its required `type` prop (D-36): `page` renders `next/link` in the same tab; `external` is a plain `<a>` that opens a new tab with `rel="noopener noreferrer"` (design.md section 6, rule 7); `download` is a plain `<a download>` in the same tab, and a file name passed through the native `download` prop is kept (D-31); `app` (`mailto:`, `tel:`) is a plain `<a>` in the same tab. The element never gets a native `type` attribute.
 4. Given a LinkButton, when it renders, then it carries `data-ui="link-button"` and `data-variant` set to `primary`, `secondary` or `compact`.
 5. Given a Chip, when it renders, then it carries `data-ui="chip"`, `data-tone` (`default` or `accent`) and `data-size` (`default` or `small`), defaulting to `default`.
 6. Given a SectionHead, when it renders, then it shows an Eyebrow and a real `<h2>` with the heading; with `meta`, it also shows the meta text and `data-layout="row"`.
@@ -34,14 +34,14 @@ Visual parity (hover colours, full-width buttons at 479 px or less, no overflow 
 
 **3. API contract** (all Server Components in `src/components/ui/`, one folder each with `Name.tsx`, `Name.module.css` and `Name.test.tsx`)
 
-| Component     | Props (plus forwarded native props)                                                            | Renders                                                  | Ports                                                               |
-| ------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------- |
-| `LinkButton`  | `href: string`, `variant: "primary" \| "secondary" \| "compact"`, `children`                   | `next/link` or `<a>` (see AC3), `data-ui="link-button"`  | `.btn-primary`, `.btn-secondary`, `.btn-nav` (as `compact`)         |
-| `Chip`        | `tone?: "default" \| "accent"`, `size?: "default" \| "small"`, `children`                      | `<span data-ui="chip">`                                  | `.chip`, `.chip-accent`, `.chip-sm`                                 |
-| `Eyebrow`     | `children`                                                                                     | `<p data-ui="eyebrow">`                                  | `.eyebrow`                                                          |
-| `SectionHead` | `eyebrow: string`, `heading: string`, `meta?: string`                                          | `<div data-ui="section-head">` with Eyebrow and `<h2>`   | `.section-head`, `.section-head-row`, `.section-meta`, `.heading-l` |
-| `StatusPill`  | `children`                                                                                     | `<span data-ui="status-pill">` with an `aria-hidden` dot | `.status-pill`, `.status-dot`                                       |
-| `Card`        | `size: "sm" \| "md" \| "lg" \| "xl" \| "media"`, `as?: "div" \| "article" \| "li"`, `children` | `<div data-ui="card">` (or `as`)                         | Shared surface of the six card classes, with the sizes below        |
+| Component     | Props (plus forwarded native props)                                                                                               | Renders                                                  | Ports                                                               |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------- |
+| `LinkButton`  | `href: string`, `type: "page" \| "external" \| "download" \| "app"`, `variant: "primary" \| "secondary" \| "compact"`, `children` | `next/link` or `<a>` (see AC3), `data-ui="link-button"`  | `.btn-primary`, `.btn-secondary`, `.btn-nav` (as `compact`)         |
+| `Chip`        | `tone?: "default" \| "accent"`, `size?: "default" \| "small"`, `children`                                                         | `<span data-ui="chip">`                                  | `.chip`, `.chip-accent`, `.chip-sm`                                 |
+| `Eyebrow`     | `children`                                                                                                                        | `<p data-ui="eyebrow">`                                  | `.eyebrow`                                                          |
+| `SectionHead` | `eyebrow: string`, `heading: string`, `meta?: string`                                                                             | `<div data-ui="section-head">` with Eyebrow and `<h2>`   | `.section-head`, `.section-head-row`, `.section-meta`, `.heading-l` |
+| `StatusPill`  | `children`                                                                                                                        | `<span data-ui="status-pill">` with an `aria-hidden` dot | `.status-pill`, `.status-dot`                                       |
+| `Card`        | `size: "sm" \| "md" \| "lg" \| "xl" \| "media"`, `as?: "div" \| "article" \| "li"`, `children`                                    | `<div data-ui="card">` (or `as`)                         | Shared surface of the six card classes, with the sizes below        |
 
 Card sizes, taken from `site.css` (all share `--bg--surface`, a 1 px `--bg--raised` border):
 
@@ -76,8 +76,8 @@ Reduced motion: nothing animates in F-02, so there is nothing to gate yet.
 
 **6. Edge cases**
 
-- LinkButton hrefs in the content and what `linkKind` makes of them: `#work` and `/#work` (`page`, `next/link`), `/resume.pdf` (`file`, `<a download>`, same tab, D-31), `mailto:` (`other`, plain `<a>`), `https://...` (`external`, new tab). `/work/...` will move to `TransitionLink` in F-10, which wraps `next/link`.
-- `linkKind` lives in `src/lib/link-kind.ts` so NavLink (F-03) and TextLink (later) use the same rule. A query or hash after a file name (`/files/a.pdf?v=2`) still counts as a file; a protocol-relative URL (`//cdn...`) is not used in the content and counts as `other`. Because files never reach `next/link`, it never prefetches `/resume.pdf` as a page.
+- LinkButton links in the content and their `type`: `#work` and `/#work` (`page`), `/resume.pdf` (`download`, D-31), `mailto:` (`app`), `https://...` (`external`). The JSON gets a `type` field per link in the feature that first renders it (D-36). `/work/...` will move to `TransitionLink` in F-10, which wraps `next/link`.
+- `type` and `href` can disagree (`type="page"` with a `mailto:` href). The component trusts `type`; the content schema rule added with each `type` field is the guard. A `download` link never reaches `next/link`, so `/resume.pdf` is never prefetched as a page.
 - The résumé downloads, as on the live Webflow site (its link is a Google Drive `export=download` URL). The kit snapshot's `target="_blank"` was not the live behaviour (D-31). Case study PDFs are Google Drive `https` links and still open in a new tab.
 - `site.css` uses longhand borders and radii (Webflow export). Shorthand is fine in the modules; the computed values must match.
 - `.status-dot` has a raw `rgba()` glow: use `color-mix()` with the token (AC2).
@@ -87,21 +87,20 @@ Reduced motion: nothing animates in F-02, so there is nothing to gate yet.
 
 **7. Test plan** (tests first, Claude Code)
 
-| Test                                                                                                                                                                                                                                                                        | Criteria            |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| `e2e/tokens.spec.ts` on `/`: computed `:root` variables equal design.md values; body `font-family` resolves to the `next/font` Inter family and `document.fonts` reports it loaded                                                                                          | AC1                 |
-| `src/styles/no-raw-colours.test.ts` (Vitest, Node): scans CSS under `src/` except `tokens.css` and `site.css` for hex, `rgb`, `rgba`, `hsl`                                                                                                                                 | AC2                 |
-| `src/styles/focus-ring.test.ts` (Vitest, Node): `globals.css` has a `:focus-visible` rule using `--accent`                                                                                                                                                                  | AC11                |
-| `src/test/link-kind.test.ts` (Vitest, Node): a table of hrefs and their kind (`page`, `external`, `file`, `other`)                                                                                                                                                          | AC3                 |
-| `LinkButton.test.tsx`: element, `target`, `rel` and `download` per link kind (page, external including `wa.me`, file including `.pptx` and `.docx`, other including `tel:`), caller's download name, `data-ui` and `data-variant`, forwarded props, merged `className`, axe | AC3, AC4, AC9, AC10 |
-| `Chip.test.tsx`, `Eyebrow.test.tsx`, `SectionHead.test.tsx`, `StatusPill.test.tsx`, `Card.test.tsx`: attributes and defaults, `<h2>` and row layout, `aria-hidden` dot, `as` element, forwarded props, axe                                                                  | AC5 to AC10         |
+| Test                                                                                                                                                                                                                                  | Criteria            |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| `e2e/tokens.spec.ts` on `/`: computed `:root` variables equal design.md values; body `font-family` resolves to the `next/font` Inter family and `document.fonts` reports it loaded                                                    | AC1                 |
+| `src/styles/no-raw-colours.test.ts` (Vitest, Node): scans CSS under `src/` except `tokens.css` and `site.css` for hex, `rgb`, `rgba`, `hsl`                                                                                           | AC2                 |
+| `src/styles/focus-ring.test.ts` (Vitest, Node): `globals.css` has a `:focus-visible` rule using `--accent`                                                                                                                            | AC11                |
+| `LinkButton.test.tsx`: element, `target`, `rel` and `download` per `type` (page, external, download, app), caller's download name, no native `type` attribute, `data-ui` and `data-variant`, forwarded props, merged `className`, axe | AC3, AC4, AC9, AC10 |
+| `Chip.test.tsx`, `Eyebrow.test.tsx`, `SectionHead.test.tsx`, `StatusPill.test.tsx`, `Card.test.tsx`: attributes and defaults, `<h2>` and row layout, `aria-hidden` dot, `as` element, forwarded props, axe                            | AC5 to AC10         |
 
 **8. Task breakdown (one commit each)**
 
 1. `docs: add F-02 spec and D-30` (Claude Code)
 2. `test: add component test setup and failing F-02 tests` (Claude Code)
 3. `style: add global focus-visible ring` (Claude Code, base CSS)
-4. `feat: add linkKind helper` and `feat(ui): add LinkButton` (Erwin; rung 4 pair assist requested 19 Oct, logged in progress.md)
+4. `feat(ui): add LinkButton` (Erwin; rung 4 pair assist requested 19 Oct, logged in progress.md)
 5. `feat(ui): add Chip` (Erwin)
 6. `feat(ui): add Eyebrow and SectionHead` (Erwin)
 7. `feat(ui): add StatusPill` (Erwin)
@@ -110,4 +109,4 @@ Reduced motion: nothing animates in F-02, so there is nothing to gate yet.
 
 **9. Out of scope.** Container, Nav and Footer (F-03); any section (F-04 onwards); motion of any kind (F-09 onwards); `TransitionLink` (F-10); magnetic and roll buttons, card hover effects (F-16); browser checks of hover, focus and responsive styles (from F-03, on real pages).
 
-**10. Decisions referenced.** D-06, D-07, D-13, D-17, D-18, D-20, D-27, D-30, D-31, D-33.
+**10. Decisions referenced.** D-06, D-07, D-13, D-17, D-18, D-20, D-27, D-30, D-31, D-36.
