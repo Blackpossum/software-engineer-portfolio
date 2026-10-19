@@ -95,6 +95,29 @@ describe("LinkButton type (D-36: the type prop decides)", () => {
     },
   );
 
+  it("adds a decorative external icon when withIcon is set", () => {
+    render(
+      <LinkButton
+        href="https://github.com/Blackpossum"
+        type="external"
+        variant="secondary"
+        withIcon
+      >
+        GitHub
+      </LinkButton>,
+    );
+    const link = screen.getByRole("link", { name: "GitHub" });
+    const icon = link.querySelector("svg");
+    expect(icon).not.toBeNull();
+    expect(icon).toHaveAttribute("aria-hidden", "true");
+    expect(icon).toHaveAttribute("data-ui", "external-icon");
+  });
+
+  it("renders no icon without withIcon", () => {
+    const link = linkFor("external", "https://github.com/Blackpossum");
+    expect(link.querySelector("svg")).toBeNull();
+  });
+
   it.each(["page", "external", "download", "app"] as const)(
     "never renders a native type attribute for %s",
     (type) => {
