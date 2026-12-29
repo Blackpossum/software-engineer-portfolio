@@ -1,22 +1,22 @@
 import type { Site } from "@/content/schema";
 
 import { ActionLink } from "@/components/ui/ActionLink";
-import { SectionHead } from "@/components/ui/SectionHead";
+import { SectionHead } from "@/components/ui/SectionHead/SectionHead";
 
 export function Repos({ repos }: { repos: Site["repos"] }) {
   return (
     <section className="section" id={repos.id}>
       <div className="container">
         <SectionHead
-          aside={
+          eyebrow={repos.eyebrow}
+          heading={repos.heading}
+          meta={
             <ActionLink
               className="link-accent"
               href={repos.profileLink.href}
               label={repos.profileLink.label}
             />
           }
-          eyebrow={repos.eyebrow}
-          heading={repos.heading}
         />
         <div className="repo-grid">
           {repos.items.map((repo) => (

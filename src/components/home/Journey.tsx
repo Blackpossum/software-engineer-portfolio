@@ -1,6 +1,6 @@
 import type { Site } from "@/content/schema";
 
-import { SectionHead } from "@/components/ui/SectionHead";
+import { SectionHead } from "@/components/ui/SectionHead/SectionHead";
 
 type Milestone = Site["journey"]["milestones"][number];
 

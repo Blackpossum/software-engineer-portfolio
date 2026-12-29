@@ -1,7 +1,7 @@
 import type { Site } from "@/content/schema";
 
 import { ChipList } from "@/components/ui/ChipList";
-import { SectionHead } from "@/components/ui/SectionHead";
+import { SectionHead } from "@/components/ui/SectionHead/SectionHead";
 import { InlineSvg } from "@/components/visuals/InlineSvg";
 
 type Card = Site["work"]["featured"];
@@ -13,9 +13,9 @@ export function Work({ work }: { work: Site["work"] }) {
     <section className="section" id={work.id}>
       <div className="container">
         <SectionHead
-          aside={<div className="section-meta">{work.meta}</div>}
           eyebrow={work.eyebrow}
           heading={work.heading}
+          meta={work.meta}
         />
         <a className="work-featured" href={featured.href}>
           <div className="work-featured-visual">
