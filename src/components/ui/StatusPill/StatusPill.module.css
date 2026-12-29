@@ -1,0 +1,23 @@
+/* Ported from .status-pill and .status-dot in src/styles/site.css. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 16px 7px 14px;
+  border: 1px solid var(--bg--raised);
+  border-radius: 999px;
+  background-color: var(--bg--surface);
+  color: var(--text--secondary);
+  font-size: 14px;
+  font-weight: 500;
+  column-gap: 10px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background-color: var(--success);
+  /* site.css uses a raw rgba() here; D-17 allows tokens only. */
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--success) 22%, transparent);
+}
