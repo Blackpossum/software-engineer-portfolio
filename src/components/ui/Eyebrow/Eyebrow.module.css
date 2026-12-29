@@ -1,0 +1,11 @@
+/* Ported from .eyebrow in src/styles/site.css. */
+.eyebrow {
+  margin-top: 0;
+  margin-bottom: 20px;
+  color: var(--accent);
+  font-family: var(--font--mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}

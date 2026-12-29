@@ -6,6 +6,8 @@ Production (D-08): https://software-engineer-portfolio-lovat.vercel.app (`softwa
 
 The original timebox (D-09) is superseded by D-30.
 
+`feat/F-02-tokens-shared-ui` continues the archived from-scratch line (D-30): it adds the shared UI component library of F-02 (CSS Modules, `data-*` hooks) on top of the F-01 foundation.
+
 ## Stages
 
 | Stage                                         | Features     | Days     | State       |
@@ -65,11 +67,16 @@ Fill these in as they are measured: first-load JavaScript per route (Stage 1 bas
 
 ## Help ladder: rung 4 (pair) assists
 
-None yet.
+| Date       | Feature | What Claude Code wrote                                                                                                                                                 | Erwin's explain-back and answers                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ---------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-10-19 | F-02    | `LinkButton.tsx` (type-driven `switch`, `clsx` classes, `data-*` hooks), `LinkButton.module.css` (ported from `.btn-*` and `.contact-email`), `Icons/ExternalIcon.tsx` | `type` decides behaviour, `variant` decides styling, the native `type` means something else (mechanism added by Claude: `Omit` plus destructuring before `...rest`). Questions: a mislabelled `type="page"` on `mailto:` still opens mail through `next/link`, caught by the content schema rule once `type` is in the JSON (correct); `noopener` stops the new page controlling this tab (correct), `noreferrer` stops sending the Referer (close) |
+| 2026-12-29 | F-02    | `Chip`, `Eyebrow`, `SectionHead`, `StatusPill` and `Card` with their CSS Modules, written from the failing tests at Erwin's request (D-06 set aside for the session)   | Pending: teach-back owed in PR #6. Questions asked: why `data-ui="card"` still matters when `as` changes the tag, and why `Chip` writes `data-tone="default"` into the DOM instead of leaving the attribute off                                                                                                                                                                                                                                     |
 
 ## Weak spots to revisit
 
-None yet.
+- Links vs buttons and what decides behaviour: settled after several rounds (D-38, D-39, D-42). Revisit by having Erwin pick `type` for every link when F-03 and F-04 add them to the JSON.
+- `target` vs `rel`: first answer mixed up which attribute opens a new tab.
+- SVG imports are not components without SVGR (the `withIcon` crash).
 
 ## Webflow sync log (D-22)
 
@@ -115,11 +122,13 @@ Every content change after v1 is listed here with the date the Webflow site got 
 
 **New decisions:** D-28 (agent instruction files stay local, `docs/` public), D-29 (content fixes go to the kit and the repo together).
 
-**Teach-back and 2 questions:** pending. PR #1 merged before the teach-back; Erwin adds "How it works" to PR #1, then Claude Code asks 2 questions at the start of the next session.
+**Teach-back and 2 questions:** skipped (Erwin's call, 14 Oct). F-01 was all chores by Claude Code, so there was no Erwin-written code to explain. The 2 questions (why the loaders import `server-only`; `import type` and D-27) carry over to F-02, where they apply to Erwin's first components.
 
 **Weak spots:** none yet (no Erwin-written code this session).
 
 **Next step:** Erwin: teach-back in PR #1, confirm the Vercel preview on the session log PR, apply the em dash edits to Webflow after v1. Next session: F-02 Tokens, fonts, base reset and shared UI (first feature Erwin codes; Claude Code mentors).
+
+AC6 confirmed: Vercel posted a preview on PR #2.
 
 ### 2026-11-17 · v1 shipped (D-30 to D-33)
 
@@ -138,3 +147,39 @@ Every content change after v1 is listed here with the date the Webflow site got 
 - The custom disc cursor is replaced by CSS cursors: a lime macOS-style arrow and hand with a black outline, and the I-beam over text. The hover pull and card lift are kept (`src/motion/pointer.ts`).
 - The hero status pill is gone; the contact card keeps its own.
 - Fix: the hero buttons use `fromTo`, so they always end at rest after the intro (one of them could stay 16px low).
+
+### 2026-12-29 · F-02 Tokens, fonts, base reset and shared UI (continued)
+
+**What changed**
+
+- The five remaining shared components written from their failing tests at Erwin's request: `Chip`, `Eyebrow`, `SectionHead`, `StatusPill` and `Card`, each with its own CSS Module, ported from the `site.css` classes in the spec's API contract.
+- Four conventional commits on `feat/F-02-tokens-shared-ui`, pushed. PR #6 opened against `main` with the Definition of Done, the component to Webflow class table and the open questions.
+- Verified: `pnpm typecheck`, `pnpm lint:js` and Prettier clean; Vitest 66 of 67 passing.
+
+**Acceptance criteria:** AC5 to AC10 are covered by the five test files and green. AC3 and AC4 are green except the ExternalIcon test (see below). AC1, AC2 and AC11 are unchanged from the earlier commits. Visual parity at 1440, 991, 767 and 390 px is not checked: no page renders these components until F-03 and F-04.
+
+**Judgement calls (logged per CLAUDE.md)**
+
+- `Card` props are typed `HTMLAttributes<HTMLElement>`, not `ComponentProps<"div">`: a div's `ref` and event handlers are not assignable to an `li`, so `as="li"` would not typecheck. Every prop AC9 asks to forward lives on `HTMLAttributes`.
+- `Chip` renders a base class plus `accent` and `small` modifiers instead of one class per tone and size. "default" is both a tone value and a size value, so a `styles[tone]` plus `styles[size]` lookup would collide on a single class name.
+- `SectionHead` stacks its row layout at 479 px, following `site.css`. Spec section 5 says 767 px. Raised in PR #6 for Erwin to settle; it is one media query either way.
+- `SectionHead` wraps the Eyebrow and the `<h2>` in an inner div (the `.section-head-left` of `site.css`), so the row layout has two flex children.
+- D-06 (never write component code unless Erwin asks for rung 4) was set aside for this session at Erwin's explicit request. Logged as a rung 4 assist above; the teach-back is owed in PR #6.
+
+**Open, for Erwin**
+
+- `src/components/ui/Icons/Icon.tsx`: `CreateIcon` never renders `data-ui="external-icon"`, which D-43 requires, so one LinkButton test is red and CI will fail on PR #6. Two more deviations in the same file: `role={label}` with `aria-label={label ? "img" : undefined}` looks swapped (`role="img"` plus `aria-label={label}`), and `fill="currentColor"` contradicts the spec's "keeps the icon's own stroke, no forced fill".
+- Timebox (D-09, D-26): the plan put full parity at 31 Oct and the hard cap at 7 Nov. Both dates have passed. The timebox needs re-planning with Erwin before F-03, not scope cuts.
+
+**Teach-back and 2 questions:** the "How it works" section in PR #6 is still empty. Questions asked: (1) `Card` renders a div, an article or an li, so why does `data-ui="card"` still matter when the tag changes, and what would break in F-09 if the motion code targeted the CSS Module class instead? (2) `Chip` renders `data-tone="default"` even when nothing sets `tone`: why write the default into the DOM rather than leaving the attribute off? The two carried over from F-01 (why the loaders import `server-only`; `import type` and D-27) are still open.
+
+**Weak spots:** nothing new from Erwin's own code this session, since Claude Code wrote the five components. The three in the list above still stand.
+
+**Merged with `main` (29 Dec)**
+
+- `main` had shipped v1 in the meantime (D-30), so the branch was merged with it rather than the other way round. Only `docs/decisions.md` and `docs/progress.md` conflicted.
+- Both lines of work had numbered their decisions from D-30. `main`'s D-30 to D-35 keep their numbers; the branch's eight rows are renumbered D-36 to D-43, and every reference to them in the F-02 spec, `CLAUDE.md`, `src/test/axe.ts` and `LinkButton.test.tsx` was updated. New rows continue from D-45.
+- D-44 added: new shared components are CSS Modules with `data-*` hooks, so `main`'s D-32 (global Webflow classes) is marked superseded for new components. The pages shipped in v1 keep their global classes until a feature moves them. The five components merge as an unused library next to the flat `ui/*.tsx` files `main` already uses; reconciling the two is not part of F-02.
+- The timebox note above is superseded by D-30.
+
+**Next step:** Erwin fixes the `CreateIcon` `data-ui` hook and writes the teach-back in PR #6, then decides how the F-02 library and `main`'s flat `ui/*.tsx` components reconcile.
