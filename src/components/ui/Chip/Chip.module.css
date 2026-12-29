@@ -1,0 +1,24 @@
+/* Ported from .chip, .chip-accent and .chip-sm in src/styles/site.css. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background-color: var(--bg--raised);
+  color: var(--text--secondary);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.accent {
+  background-color: var(--accent);
+  color: var(--bg--base);
+  font-weight: 600;
+}
+
+.small {
+  padding: 4px 10px;
+  font-size: 12px;
+  line-height: 1.4;
+}
