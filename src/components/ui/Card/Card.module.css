@@ -1,0 +1,45 @@
+/* The shared surface of .milestone-card, .stat-card, .repo-card, .skill-card,
+   .contact-card and .work-card in src/styles/site.css, with their sizes. */
+.card {
+  border: 1px solid var(--bg--raised);
+  background-color: var(--bg--surface);
+}
+
+.sm {
+  padding: 24px 22px;
+  border-radius: 18px;
+}
+
+.md {
+  padding: 28px;
+  border-radius: 18px;
+}
+
+.lg {
+  padding: 32px;
+  border-radius: 20px;
+}
+
+.xl {
+  padding: 32px;
+  border-radius: 24px;
+}
+
+/* media holds a visual that fills the top, so the body sets its own padding and
+   overflow is hidden to keep the visual inside the radius. */
+.media {
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  overflow: hidden;
+}
+
+@media (max-width: 767px) {
+  .lg {
+    padding: 26px 24px;
+  }
+
+  .xl {
+    padding: 24px 22px;
+  }
+}
