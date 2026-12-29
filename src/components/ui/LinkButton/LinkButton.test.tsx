@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// F-02 AC3, AC4, AC9, AC10 (LinkButton, D-36). next/link is replaced by a plain anchor marked
+// F-02 AC3, AC4, AC9, AC10 (LinkButton, D-42). next/link is replaced by a plain anchor marked
 // data-next-link, so the test can tell which links go through the router.
 import type { ComponentProps } from "react";
 
@@ -35,7 +35,7 @@ function linkFor(type: LinkType, href: string) {
   return screen.getByRole("link", { name: "Go" });
 }
 
-describe("LinkButton type (D-36: the type prop decides)", () => {
+describe("LinkButton type (D-42: the type prop decides)", () => {
   it.each(["/work/rover", "/", "#work", "/#work"])(
     "routes the page %s through next/link in the same tab",
     (href) => {
@@ -59,7 +59,7 @@ describe("LinkButton type (D-36: the type prop decides)", () => {
   );
 
   it.each(["/resume.pdf", "/files/deck.pptx", "/files/report.docx"])(
-    "downloads %s in the same tab (D-31)",
+    "downloads %s in the same tab (D-37)",
     (href) => {
       const link = linkFor("download", href);
       expect(link).not.toHaveAttribute("data-next-link");

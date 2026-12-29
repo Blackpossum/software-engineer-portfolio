@@ -1,53 +1,55 @@
 # Progress
 
-**Next feature: F-02 Tokens, fonts, base reset and shared UI.** F-01 merged on 14 Oct (PR #1 and #2).
+**v1 shipped on 17 Nov 2026 (D-30):** all 7 routes and the full motion layer. Next: visual sign-off per route against the Webflow site, then the metrics below.
 
 Production (D-08): https://software-engineer-portfolio-lovat.vercel.app (`software-engineer-portfolio.vercel.app` belongs to someone else). Previews stay behind Vercel login.
 
-Current stage: 1, Foundation (Days 1 to 2). Timebox shifted by 4 days on 19 Oct (D-34): Day 1 = 18 Oct, so 19 Oct is Day 2. v1 (Day 7) = 24 Oct; full parity (Day 14) = 31 Oct; hard cap (Day 21) = 7 Nov. Originally Day 1 was 14 Oct.
+The original timebox (D-09) is superseded by D-30.
 
-Timebox (D-09): full parity in 14 days, hard cap 21. Week 1 (Days 1 to 7) must end with a shippable v1 on `vercel.app`.
+`feat/F-02-tokens-shared-ui` continues the archived from-scratch line (D-30): it adds the shared UI component library of F-02 (CSS Modules, `data-*` hooks) on top of the F-01 foundation.
 
 ## Stages
 
 | Stage                                         | Features     | Days     | State       |
 | --------------------------------------------- | ------------ | -------- | ----------- |
-| 1 Foundation                                  | F-01 to F-03 | 1 to 2   | In progress |
-| 2 Static parity                               | F-04 to F-08 | 3 to 5   | Not started |
-| 3 Motion foundation and navigation (v1 ships) | F-09, F-10   | 6 to 7   | Not started |
-| 4 Signature effects                           | F-11 to F-15 | 8 to 10  | Not started |
-| 5 Polish and ship                             | F-16 to F-19 | 11 to 14 | Not started |
+| 1 Foundation                                  | F-01 to F-03 | 1 to 2   | Done        |
+| 2 Static parity                               | F-04 to F-08 | 3 to 5   | Done        |
+| 3 Motion foundation and navigation (v1 ships) | F-09, F-10   | 6 to 7   | Done        |
+| 4 Signature effects                           | F-11 to F-15 | 8 to 10  | Done        |
+| 5 Polish and ship                             | F-16 to F-19 | 11 to 14 | In progress |
 
-## `fx.js` modules ported (0 of 28)
+## `fx.js` modules ported (26 of 28)
 
-- [ ] lenis (F-09)
-- [ ] progress (F-09)
-- [ ] reveals (F-09)
-- [ ] links (F-10)
-- [ ] enter (F-10)
-- [ ] heroIntro (F-10)
-- [ ] caseIntro (F-10)
-- [ ] loader (F-11)
-- [ ] cursor (F-12)
-- [ ] spotlight (F-12)
-- [ ] split (F-13)
-- [ ] scramble (F-13)
-- [ ] read (F-13)
-- [ ] journey (F-14)
-- [ ] rover (F-15)
-- [ ] minis (F-15)
-- [ ] interactions (F-16)
-- [ ] roll (F-16)
-- [ ] magnetic (F-16)
-- [ ] magneticBase (F-16)
-- [ ] move (F-16)
-- [ ] marquee (F-17)
-- [ ] heroOut (F-17)
-- [ ] work (F-17)
-- [ ] case (F-17)
-- [ ] nav (F-18)
-- [ ] spy (F-18)
-- [ ] copy (F-18)
+`magnetic` and `magneticBase` are not ported: in `fx.js` they only run without the custom cursor, and the cursor is on for every fine pointer, so neither ever ran on the Webflow site. The mobile menu (not a numbered module) is the `Nav` client component.
+
+- [x] lenis (F-09)
+- [x] progress (F-09)
+- [x] reveals (F-09)
+- [x] links (F-10)
+- [x] enter (F-10)
+- [x] heroIntro (F-10)
+- [x] caseIntro (F-10)
+- [x] loader (F-11)
+- [x] cursor (F-12)
+- [x] spotlight (F-12)
+- [x] split (F-13)
+- [x] scramble (F-13)
+- [x] read (F-13)
+- [x] journey (F-14)
+- [x] rover (F-15)
+- [x] minis (F-15)
+- [x] interactions (F-16)
+- [x] roll (F-16)
+- [ ] magnetic (F-16): not applicable, see above
+- [ ] magneticBase (F-16): not applicable, see above
+- [x] move (F-16)
+- [x] marquee (F-17)
+- [x] heroOut (F-17)
+- [x] work (F-17)
+- [x] case (F-17)
+- [x] nav (F-18)
+- [x] spy (F-18)
+- [x] copy (F-18)
 
 ## Routes signed off for visual parity (0 of 7)
 
@@ -72,7 +74,7 @@ Fill these in as they are measured: first-load JavaScript per route (Stage 1 bas
 
 ## Weak spots to revisit
 
-- Links vs buttons and what decides behaviour: settled after several rounds (D-32, D-33, D-36). Revisit by having Erwin pick `type` for every link when F-03 and F-04 add them to the JSON.
+- Links vs buttons and what decides behaviour: settled after several rounds (D-38, D-39, D-42). Revisit by having Erwin pick `type` for every link when F-03 and F-04 add them to the JSON.
 - `target` vs `rel`: first answer mixed up which attribute opens a new tab.
 - SVG imports are not components without SVGR (the `withIcon` crash).
 
@@ -80,9 +82,12 @@ Fill these in as they are measured: first-load JavaScript per route (Stage 1 bas
 
 Every content change after v1 is listed here with the date the Webflow site got the same change.
 
-| Date       | Change                                                                                                                                                                                                 | Webflow                               |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------- |
-| 2026-10-14 | D-23 em dashes in `site.json` (10 fields): section eyebrows use "01 · About" style; hero intro, about paragraph 2, Promptomat milestone note and OSSU repo description reworded with a colon or commas | Pending: Erwin applies after v1 ships |
+| Date       | Change                                                                                                                                                                                                 | Webflow                                   |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
+| 2026-11-18 | City dropped from the location (meta, hero card, contact card): now just "Indonesia"                                                                                                                   | Pending: Erwin updates Webflow            |
+| 2026-11-17 | Hero status pill removed (D-35); `hero.status` dropped from `site.json` and the kit                                                                                                                    | Pending: Erwin removes it on Webflow      |
+| 2026-11-17 | Marquee words moved from `fx.js` into `site.json` (`hero.marquee`); kit updated too (D-29)                                                                                                             | Not needed: same words already on Webflow |
+| 2026-10-14 | D-23 em dashes in `site.json` (10 fields): section eyebrows use "01 · About" style; hero intro, about paragraph 2, Promptomat milestone note and OSSU repo description reworded with a colon or commas | Pending: Erwin applies after v1 ships     |
 
 ## Session log
 
@@ -121,7 +126,27 @@ Every content change after v1 is listed here with the date the Webflow site got 
 
 **Weak spots:** none yet (no Erwin-written code this session).
 
-**Next step:** F-02 Tokens, fonts, base reset and shared UI (first feature Erwin codes; Claude Code mentors). Erwin applies the em dash edits to Webflow after v1. AC6 confirmed: Vercel posted a preview on PR #2.
+**Next step:** Erwin: teach-back in PR #1, confirm the Vercel preview on the session log PR, apply the em dash edits to Webflow after v1. Next session: F-02 Tokens, fonts, base reset and shared UI (first feature Erwin codes; Claude Code mentors).
+
+AC6 confirmed: Vercel posted a preview on PR #2.
+
+### 2026-11-17 · v1 shipped (D-30 to D-33)
+
+**What changed**
+
+- Home, the five case studies and the 404 render from `site.json` and `cases.json` with the Webflow class names (D-32).
+- Motion layer ported from `fx.js` into `src/motion/` (D-33). Pages are separate documents and the wipe covers the load (D-31).
+- Animated diagrams play only on screen and hold a still frame for reduced motion (`Diagram` component).
+- E2E: every route returns 200 with no console errors, unknown routes 404, the mobile menu and the page wipe work.
+- `archive/manual-rebuild-start` keeps the F-01 state for a from-scratch rebuild.
+
+**Next step:** sign off each route against the Webflow site, record first-load JS and Lighthouse in `docs/design.md` section 9.
+
+### 2026-11-17 · macOS cursor (D-34, D-35)
+
+- The custom disc cursor is replaced by CSS cursors: a lime macOS-style arrow and hand with a black outline, and the I-beam over text. The hover pull and card lift are kept (`src/motion/pointer.ts`).
+- The hero status pill is gone; the contact card keeps its own.
+- Fix: the hero buttons use `fromTo`, so they always end at rest after the intro (one of them could stay 16px low).
 
 ### 2026-12-29 · F-02 Tokens, fonts, base reset and shared UI (continued)
 
@@ -143,11 +168,18 @@ Every content change after v1 is listed here with the date the Webflow site got 
 
 **Open, for Erwin**
 
-- `src/components/ui/Icons/Icon.tsx`: `CreateIcon` never renders `data-ui="external-icon"`, which D-37 requires, so one LinkButton test is red and CI will fail on PR #6. Two more deviations in the same file: `role={label}` with `aria-label={label ? "img" : undefined}` looks swapped (`role="img"` plus `aria-label={label}`), and `fill="currentColor"` contradicts the spec's "keeps the icon's own stroke, no forced fill".
+- `src/components/ui/Icons/Icon.tsx`: `CreateIcon` never renders `data-ui="external-icon"`, which D-43 requires, so one LinkButton test is red and CI will fail on PR #6. Two more deviations in the same file: `role={label}` with `aria-label={label ? "img" : undefined}` looks swapped (`role="img"` plus `aria-label={label}`), and `fill="currentColor"` contradicts the spec's "keeps the icon's own stroke, no forced fill".
 - Timebox (D-09, D-26): the plan put full parity at 31 Oct and the hard cap at 7 Nov. Both dates have passed. The timebox needs re-planning with Erwin before F-03, not scope cuts.
 
 **Teach-back and 2 questions:** the "How it works" section in PR #6 is still empty. Questions asked: (1) `Card` renders a div, an article or an li, so why does `data-ui="card"` still matter when the tag changes, and what would break in F-09 if the motion code targeted the CSS Module class instead? (2) `Chip` renders `data-tone="default"` even when nothing sets `tone`: why write the default into the DOM rather than leaving the attribute off? The two carried over from F-01 (why the loaders import `server-only`; `import type` and D-27) are still open.
 
 **Weak spots:** nothing new from Erwin's own code this session, since Claude Code wrote the five components. The three in the list above still stand.
 
-**Next step:** Erwin fixes the `CreateIcon` `data-ui` hook and writes the teach-back in PR #6, then F-03 Container, Nav and Footer. Re-plan the timebox first.
+**Merged with `main` (29 Dec)**
+
+- `main` had shipped v1 in the meantime (D-30), so the branch was merged with it rather than the other way round. Only `docs/decisions.md` and `docs/progress.md` conflicted.
+- Both lines of work had numbered their decisions from D-30. `main`'s D-30 to D-35 keep their numbers; the branch's eight rows are renumbered D-36 to D-43, and every reference to them in the F-02 spec, `CLAUDE.md`, `src/test/axe.ts` and `LinkButton.test.tsx` was updated. New rows continue from D-45.
+- D-44 added: new shared components are CSS Modules with `data-*` hooks, so `main`'s D-32 (global Webflow classes) is marked superseded for new components. The pages shipped in v1 keep their global classes until a feature moves them. The five components merge as an unused library next to the flat `ui/*.tsx` files `main` already uses; reconciling the two is not part of F-02.
+- The timebox note above is superseded by D-30.
+
+**Next step:** Erwin fixes the `CreateIcon` `data-ui` hook and writes the teach-back in PR #6, then decides how the F-02 library and `main`'s flat `ui/*.tsx` components reconcile.
