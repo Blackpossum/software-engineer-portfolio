@@ -1,11 +1,15 @@
-// F-02 AC2 and AC11. Colours come only from tokens.css (D-17); site.css is a porting
-// reference that is never imported, so both are exempt.
+// F-02 AC2 and AC11. Colours come only from tokens.css (D-17). site.css and motion.css
+// are ported from the kit, not hand-written component CSS, so they are exempt (D-45).
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 const SRC = path.resolve(import.meta.dirname, "..");
-const EXEMPT = new Set(["styles/site.css", "styles/tokens.css"]);
+const EXEMPT = new Set([
+  "styles/motion.css",
+  "styles/site.css",
+  "styles/tokens.css",
+]);
 const RAW_COLOUR = /#[\da-f]{3,8}\b|\b(?:rgba?|hsla?)\(/i;
 
 function cssFiles(dir: string): string[] {

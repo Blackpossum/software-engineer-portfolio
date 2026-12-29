@@ -15,6 +15,12 @@ export type IconProps = SVGProps<SVGSVGElement> & {
 type SvgComponent = ComponentType<SVGProps<SVGSVGElement>>;
 
 export function CreateIcon(Svg: SvgComponent, displayName: string) {
+  // D-43: the motion layer targets data-ui, so each icon carries one, kebab-cased
+  // from its display name ("externalIcon" to "external-icon").
+  const dataUi = displayName
+    .replaceAll(/([a-z])([A-Z])/g, "$1-$2")
+    .toLowerCase();
+
   function Icon({ label, size = Sizes.MEDIUM, ...rest }: IconProps) {
     const px = typeof size === "number" ? size : Sizes[size];
 
@@ -22,6 +28,7 @@ export function CreateIcon(Svg: SvgComponent, displayName: string) {
       <Svg
         aria-hidden={label ? undefined : true}
         aria-label={label ? "img" : undefined}
+        data-ui={dataUi}
         fill="currentColor"
         focusable="false"
         height={px}
