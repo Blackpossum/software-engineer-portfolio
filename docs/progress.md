@@ -68,6 +68,7 @@ Fill these in as they are measured: first-load JavaScript per route (Stage 1 bas
 | Date       | Feature | What Claude Code wrote                                                                                                                                                 | Erwin's explain-back and answers                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | ---------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 2026-10-19 | F-02    | `LinkButton.tsx` (type-driven `switch`, `clsx` classes, `data-*` hooks), `LinkButton.module.css` (ported from `.btn-*` and `.contact-email`), `Icons/ExternalIcon.tsx` | `type` decides behaviour, `variant` decides styling, the native `type` means something else (mechanism added by Claude: `Omit` plus destructuring before `...rest`). Questions: a mislabelled `type="page"` on `mailto:` still opens mail through `next/link`, caught by the content schema rule once `type` is in the JSON (correct); `noopener` stops the new page controlling this tab (correct), `noreferrer` stops sending the Referer (close) |
+| 2026-12-29 | F-02    | `Chip`, `Eyebrow`, `SectionHead`, `StatusPill` and `Card` with their CSS Modules, written from the failing tests at Erwin's request (D-06 set aside for the session)   | Pending: teach-back owed in PR #6. Questions asked: why `data-ui="card"` still matters when `as` changes the tag, and why `Chip` writes `data-tone="default"` into the DOM instead of leaving the attribute off                                                                                                                                                                                                                                     |
 
 ## Weak spots to revisit
 
@@ -121,3 +122,32 @@ Every content change after v1 is listed here with the date the Webflow site got 
 **Weak spots:** none yet (no Erwin-written code this session).
 
 **Next step:** F-02 Tokens, fonts, base reset and shared UI (first feature Erwin codes; Claude Code mentors). Erwin applies the em dash edits to Webflow after v1. AC6 confirmed: Vercel posted a preview on PR #2.
+
+### 2026-12-29 · F-02 Tokens, fonts, base reset and shared UI (continued)
+
+**What changed**
+
+- The five remaining shared components written from their failing tests at Erwin's request: `Chip`, `Eyebrow`, `SectionHead`, `StatusPill` and `Card`, each with its own CSS Module, ported from the `site.css` classes in the spec's API contract.
+- Four conventional commits on `feat/F-02-tokens-shared-ui`, pushed. PR #6 opened against `main` with the Definition of Done, the component to Webflow class table and the open questions.
+- Verified: `pnpm typecheck`, `pnpm lint:js` and Prettier clean; Vitest 66 of 67 passing.
+
+**Acceptance criteria:** AC5 to AC10 are covered by the five test files and green. AC3 and AC4 are green except the ExternalIcon test (see below). AC1, AC2 and AC11 are unchanged from the earlier commits. Visual parity at 1440, 991, 767 and 390 px is not checked: no page renders these components until F-03 and F-04.
+
+**Judgement calls (logged per CLAUDE.md)**
+
+- `Card` props are typed `HTMLAttributes<HTMLElement>`, not `ComponentProps<"div">`: a div's `ref` and event handlers are not assignable to an `li`, so `as="li"` would not typecheck. Every prop AC9 asks to forward lives on `HTMLAttributes`.
+- `Chip` renders a base class plus `accent` and `small` modifiers instead of one class per tone and size. "default" is both a tone value and a size value, so a `styles[tone]` plus `styles[size]` lookup would collide on a single class name.
+- `SectionHead` stacks its row layout at 479 px, following `site.css`. Spec section 5 says 767 px. Raised in PR #6 for Erwin to settle; it is one media query either way.
+- `SectionHead` wraps the Eyebrow and the `<h2>` in an inner div (the `.section-head-left` of `site.css`), so the row layout has two flex children.
+- D-06 (never write component code unless Erwin asks for rung 4) was set aside for this session at Erwin's explicit request. Logged as a rung 4 assist above; the teach-back is owed in PR #6.
+
+**Open, for Erwin**
+
+- `src/components/ui/Icons/Icon.tsx`: `CreateIcon` never renders `data-ui="external-icon"`, which D-37 requires, so one LinkButton test is red and CI will fail on PR #6. Two more deviations in the same file: `role={label}` with `aria-label={label ? "img" : undefined}` looks swapped (`role="img"` plus `aria-label={label}`), and `fill="currentColor"` contradicts the spec's "keeps the icon's own stroke, no forced fill".
+- Timebox (D-09, D-26): the plan put full parity at 31 Oct and the hard cap at 7 Nov. Both dates have passed. The timebox needs re-planning with Erwin before F-03, not scope cuts.
+
+**Teach-back and 2 questions:** the "How it works" section in PR #6 is still empty. Questions asked: (1) `Card` renders a div, an article or an li, so why does `data-ui="card"` still matter when the tag changes, and what would break in F-09 if the motion code targeted the CSS Module class instead? (2) `Chip` renders `data-tone="default"` even when nothing sets `tone`: why write the default into the DOM rather than leaving the attribute off? The two carried over from F-01 (why the loaders import `server-only`; `import type` and D-27) are still open.
+
+**Weak spots:** nothing new from Erwin's own code this session, since Claude Code wrote the five components. The three in the list above still stand.
+
+**Next step:** Erwin fixes the `CreateIcon` `data-ui` hook and writes the teach-back in PR #6, then F-03 Container, Nav and Footer. Re-plan the timebox first.
