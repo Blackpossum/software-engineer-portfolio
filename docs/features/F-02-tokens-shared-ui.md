@@ -34,6 +34,8 @@ Visual parity (hover colours, full-width buttons at 479 px or less, no overflow 
 
 **3. API contract** (all Server Components in `src/components/ui/`, one folder each with `Name.tsx`, `Name.module.css` and `Name.test.tsx`)
 
+_Amended 29 Dec 2026: `SectionHead` and `Eyebrow` have no `Name.module.css`. They keep the global `site.css` classes, because the shipped motion layer selects `.eyebrow`, `.heading-l` and `.section-meta` by name (D-46). `SectionHead`'s `meta` takes a `ReactNode`: a string renders as the mono meta line, an element (the skills legend, the GitHub link) renders as given._
+
 | Component     | Props (plus forwarded native props)                                                                                                                                                                        | Renders                                                  | Ports                                                                                     |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | `LinkButton`  | `href: string`, `type: "page" \| "external" \| "download" \| "app"`, `variant: "primary" \| "secondary" \| "compact" \| "link"`, `withIcon?: boolean` (external only: adds the ↗ ExternalIcon), `children` | `next/link` or `<a>` (see AC3), `data-ui="link-button"`  | `.btn-primary`, `.btn-secondary`, `.btn-nav` (as `compact`), `.contact-email` (as `link`) |

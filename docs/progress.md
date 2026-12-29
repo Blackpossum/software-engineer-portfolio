@@ -182,4 +182,18 @@ AC6 confirmed: Vercel posted a preview on PR #2.
 - D-44 added: new shared components are CSS Modules with `data-*` hooks, so `main`'s D-32 (global Webflow classes) is marked superseded for new components. The pages shipped in v1 keep their global classes until a feature moves them. The five components merge as an unused library next to the flat `ui/*.tsx` files `main` already uses; reconciling the two is not part of F-02.
 - The timebox note above is superseded by D-30.
 
-**Next step:** Erwin fixes the `CreateIcon` `data-ui` hook and writes the teach-back in PR #6, then decides how the F-02 library and `main`'s flat `ui/*.tsx` components reconcile.
+**Next step:** Erwin writes the teach-back in PR #6.
+
+### 2026-12-29 · SectionHead reconciled (D-46)
+
+**What changed**
+
+- The duplicate `SectionHead` is gone. One component lives at `src/components/ui/SectionHead/SectionHead.tsx`: F-02's API (forwarded props, merged `className`, `data-ui` and `data-layout` hooks) on the markup and global classes that the shipped pages already used. `src/components/ui/SectionHead.tsx` is deleted and the four home sections import the new path.
+- `meta` replaces `aside` and takes a `ReactNode`: a string renders as the `.section-meta` line (Work), an element renders as given (the Skills legend, the Repos link). Journey passes neither.
+- `SectionHead.module.css` and `Eyebrow.module.css` are deleted (D-46): `src/motion/reveals.ts` and `intros.ts` select `.eyebrow`, `.heading-l` and `.section-meta` by class name, so a hashed module class would have stopped every section reveal with no test to catch it.
+
+**Verified:** the prerendered markup of `/` is byte-identical to before except the three added attributes and `<div class="eyebrow">` becoming `<p class="eyebrow">`, whose computed margins are the same (`.eyebrow` beats the global `p` rule on specificity). Lint, format, typecheck, 67 unit tests, build and 22 e2e tests in Chromium and Firefox all pass.
+
+**Open:** `Chip`, `Card` and `StatusPill` are still unused duplicates of the shipped markup (`.chip`, the six card classes, `.status-pill`). The same question applies to them, and D-46 now says how to answer it. Moving the motion layer from class selectors to `data-*` (D-18) is still unscheduled.
+
+**Next step:** decide whether `Chip`, `Card` and `StatusPill` follow D-46 or are dropped in favour of the shipped markup.

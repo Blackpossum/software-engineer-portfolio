@@ -1,7 +1,7 @@
 import type { Site } from "@/content/schema";
 
 import { ChipList } from "@/components/ui/ChipList";
-import { SectionHead } from "@/components/ui/SectionHead";
+import { SectionHead } from "@/components/ui/SectionHead/SectionHead";
 
 export function Skills({ skills }: { skills: Site["skills"] }) {
   const [primaryLabel, usedLabel] = skills.legend;
@@ -22,9 +22,9 @@ export function Skills({ skills }: { skills: Site["skills"] }) {
     <section className="section" id={skills.id}>
       <div className="container">
         <SectionHead
-          aside={legend}
           eyebrow={skills.eyebrow}
           heading={skills.heading}
+          meta={legend}
         />
         <div className="skills-grid">
           {skills.groups.map((group) => (
